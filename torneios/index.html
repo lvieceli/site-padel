@@ -5348,6 +5348,11 @@ Os jogos desses dois grupos ser\xE3o refeitos e ficar\xE3o sem hor\xE1rio (gere 
         return render2();
       }
       case "auto-grade": {
+        if (!Object.keys(D3.jogos).length) {
+          alert('Ainda n\xE3o h\xE1 jogos para colocar na grade.\n\nPrimeiro v\xE1 em "5. Grupos & chave", monte os grupos e clique em "Gerar jogos". Depois volte aqui.');
+          location.hash = BASE2 + "/admin/chave";
+          return;
+        }
         let esc22 = ui2.gescopo || "grupos";
         if (esc22 === "mata" && Object.values(D3.jogos).some((j) => j.fase === "grupo" && !j.dia)) {
           if (!confirm("A fase de grupos ainda n\xE3o est\xE1 na grade, e as eliminat\xF3rias s\xF3 podem vir depois dela.\n\nGerar a grade completa agora (fase de grupos + eliminat\xF3rias)?")) return;
