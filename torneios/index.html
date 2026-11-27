@@ -747,6 +747,11 @@ a.btn,.hub .btn{text-decoration:none}
 :root[data-theme="light"] .as-gs .agt{border-color:#c9d36a!important;background:#fff}
 :root[data-theme="light"] .as-gs .agt thead th{background:#f3f8cf;border-bottom-color:#dfe79a!important}
 :root[data-theme="light"] .as-gs .agt td{border-top-color:#eef0e6}
+/* link público: sem a barra de cima */
+body.pubmode .top{display:none}
+body.pubmode main{padding-top:14px}
+.pub-foot{display:flex;align-items:center;gap:14px;margin:28px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.pub-foot a{color:var(--muted);text-decoration:none} .pub-foot a:hover{color:var(--text)}
 
 </style>
 <script>
@@ -4183,6 +4188,18 @@ a.btn,.hub .btn{text-decoration:none}
     const a = m[3] ? m[3].length === 2 ? "20" + m[3] : m[3] : String((/* @__PURE__ */ new Date()).getFullYear());
     return `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}/${a}`;
   }
+  async function eventoAtual() {
+    const r = await regStore();
+    const evs = Object.entries(r.get()?.eventos || {});
+    if (!evs.length) return null;
+    const t = /* @__PURE__ */ new Date(), hoje2 = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, "0")}${String(t.getDate()).padStart(2, "0")}`;
+    const ks = evs.map(([id, e]) => [id, (e.datas || []).map(diaKey).sort()]);
+    const hojeEv = ks.find(([, ds]) => ds.includes(hoje2));
+    if (hojeEv) return hojeEv[0];
+    const prox = ks.filter(([, ds]) => ds.length && ds.at(-1) >= hoje2).sort(([, a], [, b]) => a[0] < b[0] ? -1 : 1)[0];
+    if (prox) return prox[0];
+    return ks.sort(([, a], [, b]) => (a.at(-1) || "") < (b.at(-1) || "") ? 1 : -1)[0][0];
+  }
   var registro = {
     async atualizar(id, campos) {
       try {
@@ -4494,8 +4511,17 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     const nav = [["inscritos", "Inscritos"], ["chaveamento", "Chaveamento"], ["jogos", "Jogos"]];
     $nav2.innerHTML = `<a href="#/grupos">\u2190 Eventos</a>${nav.map(([k, l]) => `<a href="${BASE2}/${k}" class="${r.p === k ? "on" : ""}">${l}</a>`).join("")}${authed2 ? `<a href="${BASE2}/tv" target="_blank" title="Tela da TV do clube">\u{1F4FA} Ao vivo (TV) \u2197</a>` : ""}<a href="${BASE2}/admin" class="${r.p === "admin" ? "on" : ""}">Admin</a>`;
     document.body.classList.toggle("tvmode", r.p === "tv" || !!document.fullscreenElement && r.p === "aovivo");
+    const pub = ["inscritos", "chaveamento", "jogos"].includes(r.p);
+    document.body.classList.toggle("pubmode", pub);
     if (r.p === "admin") renderAdmin2(r.sub || ui2.tab || "placares");
-    else renderPublico2(D3, $app2, r.p, { ui: ui2, saveUi: saveUi2, BASE: BASE2 });
+    else {
+      renderPublico2(D3, $app2, r.p, { ui: ui2, saveUi: saveUi2, BASE: BASE2 });
+      if (pub) $app2.insertAdjacentHTML("beforeend", `<footer class="pub-foot"><button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed2 ? `<a href="${BASE2}/tv" target="_blank">\u{1F4FA} Ao vivo (TV)</a>` : ""}<a href="${BASE2}/admin">\u{1F512} Organizador</a></footer>`);
+      document.getElementById("pub-tema")?.addEventListener("click", (e) => {
+        document.getElementById("tema-btn")?.click();
+        e.currentTarget.textContent = document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro";
+      });
+    }
     window.scrollTo(0, y);
     if (fk) {
       const n = $app2.querySelector(fk);
@@ -5701,6 +5727,14 @@ Digite REMOVER para confirmar`, "REMOVER")) return;
     const m = location.hash.match(/^#\/(\w+)(?:\/([\w-]+))?/) || [];
     return m[1] === "grupos" && m[2] ? "grupos/" + m[2] : m[1] || "";
   };
+  if (/^#\/?tv\/?$/i.test(location.hash)) {
+    document.getElementById("app").innerHTML = '<div class="loading">Abrindo a TV\u2026</div>';
+    eventoAtual().then((id) => {
+      location.replace(id ? `#/grupos/${id}/tv` : "#/grupos");
+      location.reload();
+    });
+    throw new Error("redirecionando para a TV");
+  }
   var atual = prefixo();
   var appDe = (p) => APPS[p.split("/")[0]];
   window.addEventListener("hashchange", () => {
