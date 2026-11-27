@@ -4907,8 +4907,8 @@ Deseja alterar os jogos mesmo assim?`)) return false;
     const nGrupoJogos = linha ? linha.grupos.reduce((s, g) => s + g.length * (g.length - 1) / 2, 0) : null;
     const info = n < 3 ? "m\xEDnimo de 3 duplas" : linha ? `Tabela oficial: ${linha.grupos.length} grupo(s), ${nGrupoJogos} jogos de grupo e ${linha.jogos.length} eliminat\xF3rios` : "fora da tabela oficial (at\xE9 54 duplas) \u2014 chave calculada automaticamente";
     if (!grupos.length) {
-      el.innerHTML = `<div class="card"><div class="row">${sel}<b>${n} duplas inscritas</b><span class="muted small">${info}</span><span class="spacer"></span><button class="btn primary" data-act="montar" ${n < 3 ? "disabled" : ""}>Montar chaveamento</button></div>
-      <p class="muted small" style="margin:8px 0 0">O sistema distribui as duplas nos grupos pela ordem de ranking (1\xAA, 2\xAA, 3\xAA\u2026), como na tabela de chaveamento. Depois voc\xEA pode arrastar as duplas entre os grupos antes de gerar os jogos.</p></div>`;
+      el.innerHTML = `<div class="card"><div class="row">${sel}<b>${n} duplas inscritas</b><span class="muted small">${info}</span><span class="spacer"></span><button class="btn primary" data-act="montar" ${n < 3 ? "disabled" : ""}>Montar pelo ranking</button><button class="btn" data-act="montar-ordem" ${n < 3 ? "disabled" : ""}>Montar na ordem da lista</button></div>
+      <p class="muted small" style="margin:8px 0 0"><b>Pelo ranking:</b> a 1\xAA dupla da lista \xE9 cabe\xE7a do Grupo A, a 2\xAA do B\u2026 (tabela de chaveamento). <b>Na ordem da lista:</b> as chaves j\xE1 v\xEAm prontas \u2014 as 3 primeiras duplas formam o Grupo A, as 3 seguintes o B, e assim por diante. Nos dois casos d\xE1 para arrastar as duplas antes de gerar os jogos.</p></div>`;
       return;
     }
     if (!temJogos) {
@@ -5493,6 +5493,12 @@ Os hor\xE1rios das quadras e os jogos agendados v\xE3o junto.`, de) || "");
         const cat = ui2.cc || D3.categorias[0].id;
         if (gruposDaCat(D3, cat).length && !confirm("Refazer o chaveamento pelo ranking? As mudan\xE7as feitas no quadro ser\xE3o perdidas.")) return;
         return salvarGrupos(cat, montarGruposCat(D3, cat).map((g) => g.duplas), "Chaveamento montado \u2014 ajuste arrastando as duplas");
+      }
+      case "montar-ordem": {
+        const cat = ui2.cc || D3.categorias[0].id, ids = duplasDaCat(cat).map(([id]) => id), tam = tamanhosGrupos(ids.length);
+        let k = 0;
+        const listas = tam.map((t) => ids.slice(k, k += t));
+        return salvarGrupos(cat, listas, "Chaves montadas na ordem da lista \u2014 ajuste arrastando, se precisar");
       }
       case "add-grupo": {
         const cat = ui2.cc || D3.categorias[0].id;
