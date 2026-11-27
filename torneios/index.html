@@ -856,8 +856,11 @@ body.pubmode main{padding-top:14px}
         syncListeners.forEach((cb) => cb(st));
       }
     };
+    let primeiro;
+    const pronto = new Promise((r) => primeiro = r);
     const emit = (d) => {
       current = d;
+      primeiro();
       listeners.forEach((cb) => cb(d));
     };
     const bc = isLocal && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(LKEY) : null;
@@ -882,6 +885,7 @@ body.pubmode main{padding-top:14px}
       isLocal,
       DELETE,
       docId: DOC,
+      pronto,
       localKey: LKEY,
       async init() {
         if (isLocal) {
@@ -4176,7 +4180,7 @@ body.pubmode main{padding-top:14px}
       reg = createStore("grupos", { eventos: {} });
       regPronto = reg.init();
     }
-    return regPronto.then(() => reg);
+    return regPronto.then(() => Promise.race([reg.pronto, new Promise((r) => setTimeout(r, 8e3))])).then(() => reg);
   }
   var semana = (dia) => {
     const [d, m, a] = dia.split("/").map(Number);
@@ -4528,8 +4532,16 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
       if (n) n.focus({ preventScroll: true });
     }
   }
+  var regSync = "";
   function renderAdmin2(tab) {
     if (!authed2) return renderLogin2();
+    {
+      const k = JSON.stringify([D3.nome, D3.datas || []]);
+      if (k !== regSync) {
+        regSync = k;
+        registro.atualizar(EV, { nome: D3.nome, datas: D3.datas || [] });
+      }
+    }
     ui2.tab = tab;
     saveUi2();
     const local = store2.isLocal ? `<div class="card warn small">\u26A0\uFE0F <b>Modo local</b>: Firebase ainda n\xE3o configurado \u2014 os dados ficam s\xF3 neste navegador.</div>` : "";
