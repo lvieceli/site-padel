@@ -2373,6 +2373,22 @@ body.pubmode main{padding-top:14px}
     return n;
   }
 
+  // build/deploy-src/js/modotv.js
+  var K = "torneios:modotv";
+  var modoTV = () => {
+    try {
+      return sessionStorage.getItem(K) === "1";
+    } catch (e) {
+      return false;
+    }
+  };
+  function setModoTV(v) {
+    try {
+      sessionStorage.setItem(K, v ? "1" : "0");
+    } catch (e) {
+    }
+  }
+
   // build/deploy-src/js/equipes/tv.js
   var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function rodadaAtual(D4) {
@@ -2454,7 +2470,7 @@ body.pubmode main{padding-top:14px}
     <header class="tv-h">
       ${logoHtml("lg-tv")}<div class="tv-title">${esc(D4.nome)}</div>
       <div class="tv-prog"><div class="tv-prog-t"><span>${acabou ? "Torneio encerrado" : "Rodada " + rod}</span><span>${fin}/${total} jogos</span></div><div class="bar"><i style="width:${total ? fin / total * 100 : 0}%"></i></div></div>
-      <div class="tv-clock" id="tv-clock"></div>${document.fullscreenElement ? "" : '<button class="btn sm av-fs" id="tv-fs">\u26F6 Tela cheia</button>'}
+      <div class="tv-clock" id="tv-clock"></div>${location.hash.endsWith("/tv") ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
     </header>
     <section class="tv-cls card-tv">
       ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos vencidos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
@@ -2478,7 +2494,7 @@ body.pubmode main{padding-top:14px}
     }).join("")).join("") + "</div></div>" : '<span class="lbl">Os resultados aparecem aqui assim que os jogos terminarem</span>'}</footer>
   </div>`;
     tick();
-    document.getElementById("tv-fs")?.addEventListener("click", () => document.documentElement.requestFullscreen?.());
+    document.getElementById("tv-fs")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("modotv", { detail: !modoTV() })));
   }
   function tick() {
     const c = document.getElementById("tv-clock");
@@ -2637,17 +2653,26 @@ body.pubmode main{padding-top:14px}
     const r = route();
     $nav.innerHTML = `<a href="#/">\u2190 Torneios</a><a href="${BASE}/" class="${r.p === "publico" ? "on" : ""}">Ao vivo</a><a href="${BASE}/confrontos" class="${r.p === "confrontos" ? "on" : ""}">Confrontos</a><a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV \u2197</a><a href="${BASE}/admin" class="${r.p === "admin" ? "on" : ""}">Admin</a>`;
     const y = window.scrollY;
-    document.body.classList.toggle("tvmode", r.p === "tv" || !!document.fullscreenElement && r.p === "publico");
+    document.body.classList.toggle("tvmode", r.p === "tv" || modoTV() && r.p === "publico");
     if (r.p === "admin") renderAdmin(r.sub || ui.tab || "placares");
     else if (r.p === "confrontos") renderPublico();
-    else renderDashboard(D, $app, { tv: r.p === "tv" || !!document.fullscreenElement });
+    else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico" });
     window.scrollTo(0, y);
     if (fk) {
       const n = $app.querySelector(fk);
       if (n) n.focus({ preventScroll: true });
     }
   }
-  on(document, "fullscreenchange", () => render());
+  on(window, "modotv", (e) => {
+    setModoTV(e.detail);
+    render();
+  });
+  on(document, "keydown", (e) => {
+    if (e.key === "Escape" && modoTV() && route().p === "publico") {
+      setModoTV(false);
+      render();
+    }
+  });
   on(document, "focusout", () => {
     typing = false;
     setTimeout(() => {
@@ -4033,12 +4058,13 @@ body.pubmode main{padding-top:14px}
     const { t, f } = progresso();
     const prevBody = el.querySelector(".av-grade"), prevScroll = prevBody ? prevBody.scrollTop : null;
     const g = gradeVivo(o);
-    const sideOn = o.ui.avSide != null ? o.ui.avSide !== false : tv || !!document.fullscreenElement || innerWidth < 1e3 || innerWidth >= 1500;
-    tv = tv || !!document.fullscreenElement;
+    const emTV = tv;
+    const sideOn = o.ui.avSide != null ? o.ui.avSide !== false : tv || modoTV() || innerWidth < 1e3 || innerWidth >= 1500;
+    tv = tv || modoTV();
     el.innerHTML = `<div class="tv tvg av ${tv ? "is-tv" : ""} ${sideOn ? "" : "noside"}">
     <header class="tv-h">${logoHtml("lg-tv")}<div class="tv-title">${esc4(D2.nome)}</div>
       ${campeoesTopo() || `<div class="tv-prog"><div class="tv-prog-t"><span>${f === t && t ? "Torneio encerrado" : "Ao vivo"}</span><span>${f}/${t} jogos</span></div><div class="bar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>`}
-      <div class="tv-clock" id="tv-clock"></div><button class="btn sm av-tg ${sideOn ? "on" : ""}" id="av-side">${sideOn ? "Ocultar grupos \u25B8" : "\u25C2 Mostrar grupos"}</button>${document.fullscreenElement ? "" : '<button class="btn sm av-fs" id="av-fs">\u26F6 Tela cheia</button>'}</header>
+      <div class="tv-clock" id="tv-clock"></div><button class="btn sm av-tg ${sideOn ? "on" : ""}" id="av-side">${sideOn ? "Ocultar grupos \u25B8" : "\u25C2 Mostrar grupos"}</button>${emTV ? "" : modoTV() ? '<button class="btn sm av-fs" id="av-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="av-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}</header>
     <section class="card-tv av-left"><div class="av-dias">${g.dias.length > 1 ? g.dias.map((d) => `<a href="javascript:void 0" data-avdia="${d}" class="${d === g.dia ? "on" : ""}"><small>${semanaDe(d)}</small>${ddmm(d)}</a>`).join("") : g.dia ? `<span class="on"><small>${semanaDe(g.dia)}</small>${ddmm(g.dia)}</span>` : ""}</div>
       <div class="av-grade">${g.html}</div></section>
     ${sideOn ? `<aside class="card-tv av-side">${sideHtml()}</aside>` : ""}
@@ -4075,8 +4101,19 @@ body.pubmode main{padding-top:14px}
       renderPublico2(...lastArgs);
     });
     document.getElementById("tv-fs")?.addEventListener("click", () => document.documentElement.requestFullscreen?.());
-    document.getElementById("av-fs")?.addEventListener("click", () => document.documentElement.requestFullscreen?.());
+    document.getElementById("av-fs")?.addEventListener("click", () => alternarModoTV(!modoTV()));
   }
+  function alternarModoTV(v) {
+    setModoTV(v);
+    document.body.classList.toggle("tvmode", v || /\/tv$/.test(location.hash));
+    if (lastArgs) {
+      lastArgs[1].innerHTML = "";
+      renderPublico2(...lastArgs);
+    }
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modoTV() && /\/aovivo$/.test(location.hash)) alternarModoTV(false);
+  });
   var mexeu = 0;
   var raf = 0;
   function posNow(gv) {
@@ -4140,7 +4177,7 @@ body.pubmode main{padding-top:14px}
     }
   });
   document.addEventListener("fullscreenchange", () => {
-    document.body.classList.toggle("tvmode", !!document.fullscreenElement || /\/tv$/.test(location.hash));
+    document.body.classList.toggle("tvmode", !!document.fullscreenElement || modoTV() || /\/tv$/.test(location.hash));
     if (lastArgs) {
       lastArgs[1].innerHTML = "";
       renderPublico2(...lastArgs);
@@ -4514,7 +4551,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     document.title = (D3.nome || "Torneio de Grupos") + " \xB7 Padel Joa\xE7aba";
     const nav = [["inscritos", "Inscritos"], ["chaveamento", "Chaveamento"], ["jogos", "Jogos"]];
     $nav2.innerHTML = `<a href="#/grupos">\u2190 Eventos</a>${nav.map(([k, l]) => `<a href="${BASE2}/${k}" class="${r.p === k ? "on" : ""}">${l}</a>`).join("")}${authed2 ? `<a href="${BASE2}/tv" target="_blank" title="Tela da TV do clube">\u{1F4FA} Ao vivo (TV) \u2197</a>` : ""}<a href="${BASE2}/admin" class="${r.p === "admin" ? "on" : ""}">Admin</a>`;
-    document.body.classList.toggle("tvmode", r.p === "tv" || !!document.fullscreenElement && r.p === "aovivo");
+    document.body.classList.toggle("tvmode", r.p === "tv" || modoTV() && r.p === "aovivo");
     const pub = ["inscritos", "chaveamento", "jogos"].includes(r.p);
     document.body.classList.toggle("pubmode", pub);
     if (r.p === "admin") renderAdmin2(r.sub || ui2.tab || "placares");
