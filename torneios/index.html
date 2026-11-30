@@ -2609,7 +2609,7 @@ body.srt-on{overflow:hidden}
       return { nome: nome2, atual: atual2, prox, restantes: pend.length + (vivo ? 1 : 0) };
     });
   }
-  function renderDashboard(D4, el, { tv }) {
+  function renderDashboard(D4, el, { tv, admin }) {
     const cls = classificacao(D4);
     const total = Object.keys(D4.jogos).length;
     const fin = Object.values(D4.jogos).filter(isFinal).length;
@@ -2673,7 +2673,7 @@ body.srt-on{overflow:hidden}
     <header class="tv-h">
       ${logoHtml("lg-tv")}${D4.logoTorneio || D4.logoTorneioClaro ? `<span class="lg-torneio">${logoTorneioHtml(D4)}</span>` : ""}<div class="tv-title">${esc(D4.nome)}</div>
       <div class="tv-prog"><div class="tv-prog-t"><span>${acabou ? "Torneio encerrado" : "Rodada " + rod}</span><span>${fin}/${total} jogos</span></div><div class="bar"><i style="width:${total ? fin / total * 100 : 0}%"></i></div></div>
-      <div class="tv-clock" id="tv-clock"></div>${(D4.patrocinadores || []).length ? `<div class="tv-patro"><small>Patroc\xEDnio</small>${D4.patrocinadores.map((x) => `<img src="${x.src}" alt="">`).join("")}</div>` : ""}${location.hash.endsWith("/tv") ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
+      <div class="tv-clock" id="tv-clock"></div>${(D4.patrocinadores || []).length ? `<div class="tv-patro"><small>Patroc\xEDnio</small>${D4.patrocinadores.map((x) => `<img src="${x.src}" alt="">`).join("")}</div>` : ""}${location.hash.endsWith("/tv") || !admin && !modoTV() ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
     </header>
     <section class="tv-cls card-tv">
       ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos vencidos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
@@ -3133,7 +3133,16 @@ body.srt-on{overflow:hidden}
     document.body.classList.toggle("tvmode", r.p === "tv" || modoTV() && r.p === "publico");
     if (r.p === "admin") renderAdmin(r.sub || ui.tab || "placares");
     else if (r.p === "confrontos") renderPublico();
-    else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico" });
+    else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico", admin: authed });
+    const pub = r.p === "confrontos" || r.p === "publico" && !modoTV();
+    document.body.classList.toggle("pubmode", pub);
+    if (pub) {
+      $app.insertAdjacentHTML("beforeend", `<footer class="pub-foot"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos">Classifica\xE7\xE3o e confrontos</a><button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed ? `<a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV</a>` : ""}<a href="${BASE}/admin">\u{1F512} Organizador</a></footer>`);
+      document.getElementById("pub-tema")?.addEventListener("click", (e) => {
+        document.getElementById("tema-btn")?.click();
+        e.currentTarget.textContent = document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro";
+      });
+    }
     window.scrollTo(0, y);
     if (fk) {
       const n = $app.querySelector(fk);
@@ -3175,7 +3184,7 @@ body.srt-on{overflow:hidden}
     <div class="gp-h ${D.logoTorneio || D.logoTorneioClaro ? "com-logo" : ""}"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt">${D.logoTorneio || D.logoTorneioClaro ? `<div class="lg-torneio-pub">${logoTorneioHtml(D)}</div>` : ""}<h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
     ${camp ? `<div class="champ champ-pub"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${esc4(camp.equipe.nome)}</b><span>${camp.vc} confrontos vencidos \xB7 ${camp.vj} jogos \xB7 saldo ${camp.saldo > 0 ? "+" : ""}${camp.saldo}</span></div></div>` : ""}
     ${patroBand(D)}
-    <nav class="gp-tabs eq2"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos" class="on">Confrontos</a></nav>
+    <nav class="gp-tabs eq2"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos" class="on">Classifica\xE7\xE3o e confrontos</a></nav>
     <h2 class="sec-t">Classifica\xE7\xE3o</h2><p class="muted small">Crit\xE9rios: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A confronto direto \u203A sorteio</p>
     ${tabelaClassificacao()}
     <h2 class="sec-t">Confrontos</h2>
