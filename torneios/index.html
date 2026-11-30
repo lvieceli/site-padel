@@ -989,6 +989,46 @@ body.srt-on{overflow:hidden}
   .eqtv .qd-dec{font-size:.6em;top:.1em}
 }
 
+/* ===== TV Equipes v3: dois quadros — Em quadra agora | Próximos · prepare-se ===== */
+.eqtv .eq-q{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);min-height:0}
+@media (min-width:1000px){ .eqtv .eq-q{grid-template-columns:minmax(0,45fr) minmax(0,55fr)} }
+.eqtv.is-tv .eq-q>section{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.ag-list,.px-list{display:flex;flex-direction:column;gap:.45em;flex:1;min-height:0}
+.eqtv.is-tv .ag-list>*,.eqtv.is-tv .px-list>*{flex:1;min-height:0}
+/* linha "em quadra" (mais discreta) */
+.ag-q{position:relative;display:grid;grid-template-columns:4.6em minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.6em;background:var(--panel2);border:1px solid var(--line);border-radius:.7em;padding:.35em .7em}
+.ag-q.live{border-color:rgba(255,176,32,.55);background:linear-gradient(90deg,rgba(255,176,32,.08),var(--panel2) 50%)}
+.ag-q.done{opacity:.45;grid-template-columns:4.6em 1fr}
+.ag-qn,.px-qn{display:flex;flex-direction:column;font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.3em;line-height:1;border-right:1px solid var(--line);padding-right:.4em;align-self:stretch;justify-content:center}
+.ag-qn small,.px-qn small{font-size:.48em;color:var(--lime-txt);letter-spacing:.04em;margin-top:.3em;font-style:italic}
+.ag-qn .qd-st{font-size:.45em;margin-top:.3em}
+.ag-q .qd-n{font-size:.98em} .ag-q .qd-pl-s{font-size:1.6em} .ag-q .qd-e{font-size:.6em}
+.ag-q.dec{border:2px solid #ff5d3a;box-shadow:0 0 1em rgba(255,93,58,.35);animation:decis 1.8s ease-in-out infinite}
+.ag-q .qd-dec{top:0}
+/* quadro "próximos" em destaque */
+.eq-prox{border:2px solid var(--lime)!important;background:linear-gradient(180deg,rgba(226,245,54,.07),var(--panel) 40%)!important}
+.eq-prox h2{color:var(--text)!important;font-size:1.05em!important;display:flex;align-items:center;gap:.6em}
+.px-tag{background:var(--lime);color:#0d0e0a;border-radius:.35em;padding:.1em .5em;font-weight:900}
+.px-q{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.7em;background:var(--panel2);border:1px solid rgba(226,245,54,.3);border-radius:.7em;padding:.35em .8em}
+.px-q.none{grid-template-columns:5.2em 1fr;opacity:.5;border-color:var(--line)}
+.px-qn{color:var(--lime-txt)}
+.px-h{font-style:normal;font-size:.62em;color:var(--text);font-variant-numeric:tabular-nums;margin-top:.25em;font-weight:900}
+.px-q .qd-n{font-size:1.15em;font-weight:800}
+.px-q .qd-e{font-size:.62em}
+.px-q .qd-x{font-size:1.2em;color:var(--muted);font-weight:700}
+.px-q.chama{animation:pxchama 1.8s ease-in-out infinite;border-color:var(--lime)}
+@keyframes pxchama{50%{box-shadow:0 0 0 .2em rgba(226,245,54,.25),0 0 1.2em rgba(226,245,54,.2)}}
+:root[data-theme="light"] .eq-prox{background:linear-gradient(180deg,#f7fbd8,var(--panel) 40%)!important;border-color:#c9d36a!important}
+@media (max-width:720px){
+  .ag-q,.px-q{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:.5em .6em}
+  .ag-qn,.px-qn{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:.5em;border-right:0;border-bottom:1px solid var(--line);padding:0 0 .25em;font-size:1em}
+  .ag-q .qd-n,.px-q .qd-n{font-size:.9em} .ag-q .qd-n span,.px-q .qd-n span{white-space:normal}
+}
+.ag-q{grid-template-columns:4em minmax(0,1fr) auto minmax(0,1fr);gap:.45em;padding:.35em .55em}
+.ag-q .qd-n{font-size:.9em} .ag-q .qd-n span{white-space:normal;overflow:visible;line-height:1.05}
+.ag-qn{font-size:1.15em}
+.ag-q .qd-pl-s{font-size:1.45em}
+
 </style>
 <script>
   // tema salvo (claro/escuro); se não houver, segue o sistema
@@ -2762,22 +2802,22 @@ body.srt-on{overflow:hidden}
       for (const id of finaisAgora) if (!vistos.has(id)) filaComemora.push(id);
     }
     vistos = finaisAgora;
-    const pessoa = (eqId, k, right, win) => `<div class="qd-d ${right ? "r" : ""} ${win ? "win" : ""}"><div class="qd-n">${nomes2(eqId, k)}</div><div class="qd-e">${sw(eqId, "sw sm")}${esc(eq(eqId).nome)}</div></div>`;
-    const quadraCard = (q) => {
-      if (!q.atual) return `<div class="qd done"><div class="qd-q">${esc(q.nome)}</div><div class="qd-vazio">Jogos encerrados nesta quadra</div></div>`;
-      const [, j] = q.atual, c = confById(D4, j.confronto), k = catById(D4, j.categoria), vivo = j.status === "andamento", dec = decisivo(j);
-      const temPl = j.pa != null || j.pb != null, r = resC(c);
-      let prox = `<div class="qd-px none"><span class="qd-lbl">\xDAltimo jogo desta quadra</span></div>`;
-      if (q.prox) {
-        const [, pj] = q.prox, pc = confById(D4, pj.confronto);
-        prox = `<div class="qd-px ${vivo ? "chama" : ""}"><div class="qd-pl"><span class="qd-lbl">Pr\xF3ximo \xB7 prepare-se</span><span class="qd-ph">${esc(D4.horarios[pj.slot] || "")}</span><span class="qd-pc">${esc(catById(D4, pj.categoria)?.nome)}</span></div>
-        ${pessoa(pc.a, pj.categoria, false)}<div class="qd-x">\xD7</div>${pessoa(pc.b, pj.categoria, true)}</div>`;
-      }
-      return `<div class="qd ${vivo ? "live" : ""} ${dec ? "dec" : ""}">
-      <div class="qd-q">${esc(q.nome)}<small>${esc(k?.nome)}</small><span class="qd-st">${vivo ? '<b class="pulse"></b>Em quadra' : esc(D4.horarios[j.slot] || "")}</span></div>
-      <div class="qd-now">${dec ? `<div class="qd-dec">\u26A1 Jogo decisivo \xB7 confronto ${r.va}\xD7${r.vb}</div>` : ""}
-        ${pessoa(c.a, j.categoria, false)}<div class="qd-pl-s">${temPl ? `${j.pa ?? 0}<span>\xD7</span>${j.pb ?? 0}` : '<span class="vs">\xD7</span>'}</div>${pessoa(c.b, j.categoria, true)}</div>
-      ${prox}</div>`;
+    const pessoa = (eqId, k, right) => `<div class="qd-d ${right ? "r" : ""}"><div class="qd-n">${nomes2(eqId, k)}</div><div class="qd-e">${sw(eqId, "sw sm")}${esc(eq(eqId).nome)}</div></div>`;
+    const agoraRow = (q) => {
+      if (!q.atual) return `<div class="ag-q done"><div class="ag-qn">${esc(q.nome)}</div><div class="qd-vazio">Encerrado</div></div>`;
+      const [, j] = q.atual, c = confById(D4, j.confronto), k = catById(D4, j.categoria), vivo = j.status === "andamento", dec = decisivo(j), r = resC(c);
+      const temPl = j.pa != null || j.pb != null;
+      return `<div class="ag-q ${vivo ? "live" : ""} ${dec ? "dec" : ""}">
+      <div class="ag-qn">${esc(q.nome).replace("Quadra ", "Q")}<small>${esc(k?.nome)}</small><span class="qd-st">${vivo ? '<b class="pulse"></b>Jogando' : esc(D4.horarios[j.slot] || "")}</span></div>
+      ${dec ? `<div class="qd-dec">\u26A1 Jogo decisivo \xB7 ${r.va}\xD7${r.vb}</div>` : ""}
+      ${pessoa(c.a, j.categoria, false)}<div class="qd-pl-s">${temPl ? `${j.pa ?? 0}<span>\xD7</span>${j.pb ?? 0}` : '<span class="vs">\xD7</span>'}</div>${pessoa(c.b, j.categoria, true)}</div>`;
+    };
+    const proxRow = (q) => {
+      if (!q.prox) return `<div class="px-q none"><div class="px-qn">${esc(q.nome).replace("Quadra ", "Q")}</div><div class="qd-vazio">${q.atual ? "\xDAltimo jogo desta quadra" : "\u2014"}</div></div>`;
+      const [, pj] = q.prox, pc = confById(D4, pj.confronto), vivo = q.atual?.[1]?.status === "andamento";
+      return `<div class="px-q ${vivo ? "chama" : ""}">
+      <div class="px-qn">${esc(q.nome).replace("Quadra ", "Q")}<span class="px-h">${esc(D4.horarios[pj.slot] || "")}</span><small>${esc(catById(D4, pj.categoria)?.nome)}</small></div>
+      ${pessoa(pc.a, pj.categoria, false)}<div class="qd-x">\xD7</div>${pessoa(pc.b, pj.categoria, true)}</div>`;
     };
     const cabo = (c) => {
       const r = resC(c), A = eq(c.a), B = eq(c.b), venc = r.vencedor;
@@ -2798,7 +2838,10 @@ body.srt-on{overflow:hidden}
     </header>`;
     el.innerHTML = `<div class="tv eqtv ${tv ? "is-tv" : ""}">
     ${topo}
-    <section class="eq-q card-tv"><h2>${acabou ? "Quadras" : "Em quadra agora \xB7 e quem se prepara"}</h2><div class="qd-list">${quadras.map(quadraCard).join("")}</div></section>
+    <div class="eq-q">
+      <section class="card-tv eq-agora"><h2>Em quadra agora</h2><div class="ag-list">${quadras.map(agoraRow).join("")}</div></section>
+      <section class="card-tv eq-prox"><h2><span class="px-tag">Pr\xF3ximos jogos</span> Prepare-se!</h2><div class="px-list">${quadras.map(proxRow).join("")}</div></section>
+    </div>
     <aside class="eq-side">
       <section class="card-tv eq-cabo"><h2>Confrontos \xB7 rodada ${rod}</h2><div class="cb-list">${confs.map(cabo).join("")}</div></section>
       <section class="card-tv eq-cls">
