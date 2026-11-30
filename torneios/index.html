@@ -753,6 +753,79 @@ body.pubmode main{padding-top:14px}
 .pub-foot{display:flex;align-items:center;gap:14px;margin:28px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .pub-foot a{color:var(--muted);text-decoration:none} .pub-foot a:hover{color:var(--text)}
 
+/* ===== Equipes: aba Duplas ===== */
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+.dl-card{margin:0;transition:box-shadow .15s,border-color .15s}
+.dl-card.over{border-color:var(--lime);box-shadow:0 0 0 2px rgba(226,245,54,.35)}
+.dl-head{margin-bottom:8px;gap:8px;flex-wrap:wrap} .dl-head b{font-style:italic;font-weight:900;text-transform:uppercase;font-size:16px}
+.dl-st{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}
+.dl-st.ok{background:var(--ok-bg);color:var(--lime-txt)} .dl-st.falta{background:var(--warn-bg);color:var(--amber)} .dl-st.sobra{background:var(--bad-bg);color:var(--red)}
+.dl-itens{display:flex;flex-direction:column;gap:4px;min-height:36px}
+.dl-item{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.dl-item.drag{opacity:.4}
+.dl-item input{flex:1;min-width:0;border:0;background:transparent;padding:6px 4px;font-weight:600}
+.dl-item select{width:42px;padding:4px}
+.dl-n{width:20px;text-align:center;font-size:12px;color:var(--muted);font-weight:800}
+.dl-grip{cursor:grab;color:var(--muted);letter-spacing:-2px;user-select:none}
+.dl-add{width:100%;margin-top:8px;border-style:dashed!important}
+.dl-vazio{padding:8px}
+.sorteio-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-left:6px solid var(--lime)}
+.btn.big{font-size:17px;padding:12px 22px}
+
+/* ===== Animação do sorteio ===== */
+body.srt-on{overflow:hidden}
+.srt{position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at 30% 40%,#1c2110 0%,#0b0d0a 60%);color:#eef2e6;display:flex;flex-direction:column;padding:2vh 2vw;gap:1.6vh;font-size:min(1.1vw,2vh);animation:srtIn .3s ease}
+.srt.saindo{opacity:0;transition:opacity .25s}
+@keyframes srtIn{from{opacity:0}}
+.srt-h{display:flex;align-items:center;gap:1.2em}
+.srt-h .logo.lg-srt{height:4.2em} .srt-h .logo .lg-lt{display:none!important} .srt-h .logo .lg-dk{display:block!important}
+.srt-h small{color:#9aa38a;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.srt-h h1{margin:0;font-size:2.6em;font-style:italic;font-weight:900;text-transform:uppercase;line-height:1}
+.srt-sp{flex:1}
+.srt-clock{font-size:2em;font-weight:800;font-variant-numeric:tabular-nums}
+.srt-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:2vw}
+.srt-urna{position:relative;border-radius:1.2em;background:rgba(255,255,255,.03);border:1px solid rgba(226,245,54,.18);display:flex;flex-direction:column;align-items:center;padding:1.4em 1em}
+.srt-cat{font-size:3.2em;font-weight:900;font-style:italic;text-transform:uppercase;color:#e2f536;text-align:center;line-height:1.05}
+.srt-cat.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.srt-prog{color:#9aa38a;font-weight:700;margin-top:.4em;letter-spacing:.06em}
+.srt-pilha{position:relative;flex:1;width:100%;margin-top:1em;border-radius:1em;background:radial-gradient(ellipse at 50% 80%,rgba(226,245,54,.10),transparent 60%)}
+.srt-board-wrap{min-height:0;display:flex;align-items:center}
+.srt-board{width:100%;border-collapse:separate;border-spacing:.35em;table-layout:fixed}
+.srt-board thead th{font-size:1.1em;font-weight:900;font-style:italic;text-transform:uppercase;padding:.3em;text-align:center}
+.srt-board thead th i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.4em;vertical-align:.02em;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.srt-board thead th:first-child{width:9em}
+.srt-board tbody th{text-align:right;padding-right:.6em;font-weight:800;color:#9aa38a;white-space:nowrap;transition:color .3s}
+.srt-board tr.atual th{color:#e2f536}
+.srt-board td{height:3.4em;border-radius:.5em;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.12);text-align:center;font-weight:700;font-size:.95em;line-height:1.15;padding:.2em .3em;transition:background .3s}
+.srt-board tr.atual td{border-color:rgba(226,245,54,.45);background:rgba(226,245,54,.05)}
+.srt-board td.in{border:1px solid color-mix(in srgb,var(--c) 70%,#fff 0%);background:color-mix(in srgb,var(--c) 22%,#14170f);animation:celIn .45s ease}
+@keyframes celIn{0%{transform:scale(1.25);box-shadow:0 0 1.2em #e2f536}100%{transform:scale(1)}}
+.srt-f{display:flex;align-items:center;gap:1em}
+.srt-f .muted{color:#9aa38a}
+.srt.fim .srt-cat{font-size:3.6em}
+/* papelzinho dobrado */
+.srt-papel{position:fixed;left:0;top:0;z-index:510;perspective:900px;transition:transform .17s ease,width .38s ease,height .38s ease;will-change:transform}
+.srt-papel.ativo{transition:transform .32s cubic-bezier(.3,1.3,.5,1),width .38s ease,height .38s ease;z-index:520}
+.srt-papel.voando{transition:transform .38s cubic-bezier(.6,0,.4,1),width .38s ease,height .38s ease}
+.srt-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .33s ease}
+.srt-papel.aberto .srt-in{transform:rotateY(180deg)}
+.srt-verso,.srt-frente{position:absolute;inset:0;backface-visibility:hidden;border-radius:.35em;display:flex;align-items:center;justify-content:center;box-shadow:0 .4em 1em rgba(0,0,0,.45)}
+.srt-verso{background:linear-gradient(180deg,#f4efe2 0%,#e9e2cf 48%,#d6cdb6 50%,#efe9da 52%,#f7f3e8 100%)}
+.srt-verso span{font-size:2em;font-weight:900;color:#b9ae90;font-style:italic}
+.srt-frente{transform:rotateY(180deg);background:#fffdf6;color:#14170f;flex-direction:column;gap:.15em;font-size:1.05em;padding:.3em;text-align:center;border:2px solid #e2f536}
+.srt-frente b{font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.05}
+.srt-papel.voando .srt-frente{font-size:.8em}
+.dl-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.dl-item select{width:34px;padding:4px 2px;font-size:13px}
+.dl-item .btn.sm{padding:3px 7px}
+.dl-head .btn.danger{background:transparent;border:0;padding:2px 4px;font-size:12px;text-decoration:underline;opacity:.75}
+.dl-head .btn.danger:hover{opacity:1}
+.srt-papel{transition:transform .16s ease,width .34s ease,height .34s ease}
+.srt-papel.ativo{transition:transform .28s cubic-bezier(.3,1.3,.5,1),width .34s ease,height .34s ease}
+.srt-papel.voando{transition:transform .34s cubic-bezier(.6,0,.4,1),width .34s ease,height .34s ease}
+.srt-in{transition:transform .3s ease}
+
 </style>
 <script>
   // tema salvo (claro/escuro); se não houver, segue o sistema
@@ -2534,6 +2607,133 @@ body.pubmode main{padding-top:14px}
     });
   }
 
+  // build/deploy-src/js/equipes/sorteio.js
+  var esc3 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var rand = (a, b) => a + Math.random() * (b - a);
+  var T = { embaralhar: 1400, passo: 160, subir: 280, abrir: 300, ler: 330, voar: 340, entreCat: 450 };
+  function animarSorteio({ nome: nome2, categorias, equipes, resultado }) {
+    return new Promise((resolve) => {
+      let iniciado = false, pular = false, acabou = false;
+      const el = document.createElement("div");
+      el.className = "srt";
+      el.innerHTML = `
+      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>Sorteio das equipes</h1></div><span class="srt-sp"></span><div class="srt-clock" id="srt-clock"></div></header>
+      <div class="srt-main">
+        <section class="srt-urna">
+          <div class="srt-cat" id="srt-cat">Pronto para sortear</div>
+          <div class="srt-prog" id="srt-prog">${categorias.length} categorias \xB7 ${equipes.length} equipes \xB7 ${categorias.length * equipes.length} duplas</div>
+          <div class="srt-pilha" id="srt-pilha"></div>
+        </section>
+        <section class="srt-board-wrap">
+          <table class="srt-board"><thead><tr><th></th>${equipes.map((e) => `<th><i style="background:${esc3(e.cor)}"></i>${esc3(e.nome)}</th>`).join("")}</tr></thead>
+          <tbody>${categorias.map((k, ci) => `<tr data-row="${ci}"><th>${esc3(k.nome)}</th>${equipes.map((e, ei) => `<td id="srt-c-${ci}-${ei}" style="--c:${esc3(e.cor)}"></td>`).join("")}</tr>`).join("")}</tbody></table>
+        </section>
+      </div>
+      <footer class="srt-f"><span class="muted small" id="srt-nota">Embaralhamento aleat\xF3rio e justo: cada dupla tem a mesma chance de cair em qualquer equipe.</span><span class="srt-sp"></span>
+        <button class="btn" id="srt-cancel">Cancelar</button><button class="btn primary big" id="srt-go">\u25B6 Iniciar sorteio</button></footer>`;
+      document.body.appendChild(el);
+      document.body.classList.add("srt-on");
+      const $ = (id) => el.querySelector("#" + id);
+      const relogio = setInterval(() => {
+        const c = $("srt-clock");
+        if (c) c.textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }, 500);
+      const sleep = (ms) => new Promise((r) => setTimeout(r, pular ? 0 : ms));
+      const fechar = (ok) => {
+        clearInterval(relogio);
+        el.classList.add("saindo");
+        setTimeout(() => {
+          el.remove();
+          document.body.classList.remove("srt-on");
+        }, 250);
+        resolve(ok);
+      };
+      $("srt-cancel").onclick = () => {
+        if (iniciado && !acabou) {
+          if (!confirm("Parar a anima\xE7\xE3o? O sorteio j\xE1 foi feito e ser\xE1 salvo assim mesmo.")) return;
+          pular = true;
+          return;
+        }
+        fechar(acabou || iniciado);
+      };
+      $("srt-go").onclick = () => {
+        if (acabou) return fechar(true);
+        if (!iniciado) {
+          iniciado = true;
+          $("srt-go").textContent = "\u23E9 Pular anima\xE7\xE3o";
+          $("srt-cancel").textContent = "Parar";
+          rodar();
+        } else pular = true;
+      };
+      function papel(nomeDupla2) {
+        const p = document.createElement("div");
+        p.className = "srt-papel";
+        p.innerHTML = `<div class="srt-in"><div class="srt-verso"><span>?</span></div><div class="srt-frente">${esc3(nomeDupla2).split(/\s*\/\s*|\s+e\s+/i).map((x) => `<b>${x}</b>`).join("")}</div></div>`;
+        el.appendChild(p);
+        return p;
+      }
+      const pos = (p, x, y, rot = 0, esc22 = 1) => {
+        p.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${esc22})`;
+      };
+      async function rodar() {
+        const pilha = $("srt-pilha");
+        for (let ci = 0; ci < categorias.length; ci++) {
+          const k = categorias[ci], nomes = resultado[k.id];
+          $("srt-cat").textContent = k.nome;
+          $("srt-cat").classList.remove("pop");
+          void $("srt-cat").offsetWidth;
+          $("srt-cat").classList.add("pop");
+          $("srt-prog").textContent = `Categoria ${ci + 1} de ${categorias.length}`;
+          el.querySelectorAll(".srt-board tr").forEach((tr) => tr.classList.toggle("atual", tr.dataset.row === String(ci)));
+          const r = pilha.getBoundingClientRect(), W = Math.min(220, r.width * 0.42), H = W * 0.56;
+          const cx = r.left + r.width / 2 - W / 2, cy = r.top + r.height * 0.62 - H / 2;
+          const papeis = nomes.map((n) => {
+            const p = papel(n);
+            p.style.width = W + "px";
+            p.style.height = H + "px";
+            pos(p, cx + rand(-30, 30), r.top - H - 40, rand(-30, 30));
+            return p;
+          });
+          await sleep(30);
+          const bagunca = () => papeis.forEach((p) => pos(p, cx + rand(-r.width * 0.32, r.width * 0.32), cy + rand(-r.height * 0.2, r.height * 0.28), rand(-35, 35)));
+          bagunca();
+          const fim = Date.now() + (pular ? 0 : T.embaralhar);
+          while (Date.now() < fim && !pular) {
+            await sleep(T.passo);
+            bagunca();
+          }
+          for (let ei = 0; ei < equipes.length; ei++) {
+            const p = papeis[ei];
+            p.classList.add("ativo");
+            pos(p, r.left + r.width / 2 - W / 2, r.top + r.height * 0.18, 0, 1.45);
+            await sleep(T.subir);
+            p.classList.add("aberto");
+            await sleep(T.abrir + T.ler);
+            const cel = $(`srt-c-${ci}-${ei}`), c = cel.getBoundingClientRect();
+            p.classList.add("voando");
+            p.style.width = c.width + "px";
+            p.style.height = c.height + "px";
+            pos(p, c.left, c.top, 0, 1);
+            await sleep(T.voar);
+            cel.innerHTML = `<span>${esc3(nomes[ei])}</span>`;
+            cel.classList.add("in");
+            p.remove();
+          }
+          papeis.forEach((p) => p.remove());
+          await sleep(T.entreCat);
+        }
+        el.querySelectorAll(".srt-board tr").forEach((tr) => tr.classList.remove("atual"));
+        acabou = true;
+        $("srt-cat").textContent = "\u{1F3C6} Sorteio conclu\xEDdo";
+        $("srt-cat").classList.add("pop");
+        $("srt-prog").textContent = `Realizado em ${(/* @__PURE__ */ new Date()).toLocaleString("pt-BR")}`;
+        $("srt-go").textContent = "Fechar";
+        $("srt-cancel").style.display = "none";
+        el.classList.add("fim");
+      }
+    });
+  }
+
   // build/deploy-src/js/equipes/app.js
   var store = createStore("equipes", DEFAULT_DATA);
   var BASE = "#/equipes";
@@ -2546,7 +2746,7 @@ body.pubmode main{padding-top:14px}
   var D = null;
   var authed = false;
   var pendingRender = false;
-  var esc3 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc4 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var ui = (() => {
     let s = {};
     try {
@@ -2595,7 +2795,7 @@ body.pubmode main{padding-top:14px}
   }
   var eqChip = (id) => {
     const e = equipeById(D, id);
-    return e ? `<span class="chip"><span class="sw" style="background:${esc3(e.cor)}"></span>${esc3(e.nome)}</span>` : '<span class="muted">?</span>';
+    return e ? `<span class="chip"><span class="sw" style="background:${esc4(e.cor)}"></span>${esc4(e.nome)}</span>` : '<span class="muted">?</span>';
   };
   var dupla = (eqId, catId) => D.duplas?.[eqId]?.[catId] || "";
   var statusLbl = { agendado: "Agendado", andamento: "Em quadra", finalizado: "Finalizado" };
@@ -2611,12 +2811,13 @@ body.pubmode main{padding-top:14px}
   }
   var sortedJogos = () => Object.entries(D.jogos).sort(([, a], [, b]) => (a.slot ?? 9999) - (b.slot ?? 9999) || (a.quadra ?? 99) - (b.quadra ?? 99));
   var ADMIN_TABS = [
-    ["placares", "Placares"],
-    ["grade", "Grade de hor\xE1rios"],
-    ["confrontos", "Confrontos"],
-    ["equipes", "Equipes & duplas"],
-    ["categorias", "Categorias"],
-    ["config", "Configura\xE7\xF5es"]
+    ["config", "1. Configura\xE7\xF5es"],
+    ["categorias", "2. Categorias"],
+    ["duplas", "3. Duplas"],
+    ["equipes", "4. Equipes & sorteio"],
+    ["confrontos", "5. Confrontos"],
+    ["grade", "6. Grade de hor\xE1rios"],
+    ["placares", "7. Placares"]
   ];
   function route() {
     const h = location.hash.replace(/^#\/?equipes\/?/, "");
@@ -2695,8 +2896,8 @@ body.pubmode main{padding-top:14px}
     const cls = classificacao(D), tot = Object.keys(D.jogos).length, fin = Object.values(D.jogos).filter(isFinal).length;
     const camp = tot && fin === tot ? cls[0] : null;
     $app.innerHTML = `
-    <div class="gp-h"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt"><h1>${esc3(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
-    ${camp ? `<div class="champ champ-pub"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${esc3(camp.equipe.nome)}</b><span>${camp.vc} confrontos vencidos \xB7 ${camp.vj} jogos \xB7 saldo ${camp.saldo > 0 ? "+" : ""}${camp.saldo}</span></div></div>` : ""}
+    <div class="gp-h"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt"><h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
+    ${camp ? `<div class="champ champ-pub"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${esc4(camp.equipe.nome)}</b><span>${camp.vc} confrontos vencidos \xB7 ${camp.vj} jogos \xB7 saldo ${camp.saldo > 0 ? "+" : ""}${camp.saldo}</span></div></div>` : ""}
     <nav class="gp-tabs eq2"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos" class="on">Confrontos</a></nav>
     <h2 class="sec-t">Classifica\xE7\xE3o</h2><p class="muted small">Crit\xE9rios: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A games pr\xF3</p>
     ${tabelaClassificacao()}
@@ -2711,13 +2912,20 @@ body.pubmode main{padding-top:14px}
   }
   function renderAdmin(tab) {
     if (!authed) return renderLogin();
+    if (!D.inscritas) {
+      const ins = {};
+      for (const k of D.categorias) ins[k.id] = D.equipes.map((e) => dupla(e.id, k.id)).filter(Boolean).map((nome2) => ({ id: uid("p"), nome: nome2 }));
+      save({ inscritas: ins, espera: D.espera || [] });
+      D.inscritas = ins;
+      D.espera = D.espera || [];
+    }
     ui.tab = tab;
     saveUi();
     const local = store.isLocal ? `<div class="card warn small">\u26A0\uFE0F <b>Modo local</b>: Firebase ainda n\xE3o configurado \u2014 os dados ficam s\xF3 neste navegador. Preencha <code>js/config.js</code> para usar online.</div>` : "";
     const n = conflitos(D).size;
     $app.innerHTML = `${local}<div class="tabs">${ADMIN_TABS.map(([k, l]) => `<a href="${BASE}/admin/${k}" class="${k === tab ? "on" : ""}">${l}${k === "grade" && n ? ` <span class="badge" style="background:var(--bad-bg);color:var(--red)">${n}</span>` : ""}</a>`).join("")}</div><div id="tab"></div>`;
     const el = document.getElementById("tab");
-    ({ placares: tabPlacares, grade: tabGrade, confrontos: tabConfrontos, equipes: tabEquipes, categorias: tabCategorias, config: tabConfig }[tab] || tabPlacares)(el);
+    ({ placares: tabPlacares, grade: tabGrade, confrontos: tabConfrontos, duplas: tabDuplas, equipes: tabEquipes, categorias: tabCategorias, config: tabConfig }[tab] || tabPlacares)(el);
   }
   function renderLogin() {
     $app.innerHTML = `<div class="card login"><h1>\xC1rea do admin</h1><p class="muted small">Digite a senha para editar o torneio.</p>
@@ -2749,7 +2957,7 @@ body.pubmode main{padding-top:14px}
     let html = `<div class="row" style="margin-bottom:12px">
     <select data-ui="modo">${opt2("horario", "Agrupar por hor\xE1rio", modo)}${opt2("confronto", "Agrupar por confronto", modo)}${opt2("quadra", "Agrupar por quadra", modo)}</select>
     <select data-ui="filtro">${opt2("todos", "Todos os jogos", filtro)}${opt2("pendentes", "S\xF3 pendentes", filtro)}${opt2("andamento", "S\xF3 em quadra", filtro)}</select>
-    <select data-ui="fq">${opt2("todas", "Todas as quadras", fq)}${D.quadras.map((q, i) => opt2(i, esc3(q), fq)).join("")}</select>
+    <select data-ui="fq">${opt2("todas", "Todas as quadras", fq)}${D.quadras.map((q, i) => opt2(i, esc4(q), fq)).join("")}</select>
     <select data-ui="fr">${opt2("todas", "Todas as rodadas", fr)}${rodadas.map((r) => opt2(r, "Rodada " + r, fr)).join("")}</select>
     <span class="spacer"></span><span class="muted small">${Object.values(D.jogos).filter(isFinal).length}/${Object.keys(D.jogos).length} finalizados</span></div>`;
     const groups = {};
@@ -2769,8 +2977,8 @@ body.pubmode main{padding-top:14px}
       if (modo === "confronto") {
         const r = resultadoConfronto(D, g.c);
         head = `R${g.c.rodada} \xB7 ${eqChip(g.c.a)} <b class="conf-score" style="font-size:16px">${r.va} \xD7 ${r.vb}</b> ${eqChip(g.c.b)} ${badge(r.status)}`;
-      } else if (modo === "quadra") head = esc3(quadraLbl(g.j));
-      else head = "\u{1F552} " + esc3(slotLbl(g.j));
+      } else if (modo === "quadra") head = esc4(quadraLbl(g.j));
+      else head = "\u{1F552} " + esc4(slotLbl(g.j));
       return `<div class="slot-h">${head}</div>${g.items.map((id) => jogoRow(id, modo)).join("")}`;
     }).join("") || '<p class="muted" style="padding:14px">Nenhum jogo neste filtro.</p>'}</div>`;
     el.innerHTML = html;
@@ -2779,8 +2987,8 @@ body.pubmode main{padding-top:14px}
     const e = equipeById(D, eqId);
     const n = dupla(eqId, catId);
     return `<div class="dupla ${right ? "r" : ""} ${win ? "win" : ""}">
-    <div class="dn">${n ? esc3(n) : '<span class="muted">Dupla a definir</span>'}</div>
-    <div class="eq"><span class="sw" style="background:${esc3(e?.cor)}"></span>${esc3(e?.nome)}</div></div>`;
+    <div class="dn">${n ? esc4(n) : '<span class="muted">Dupla a definir</span>'}</div>
+    <div class="eq"><span class="sw" style="background:${esc4(e?.cor)}"></span>${esc4(e?.nome)}</div></div>`;
   }
   function jogoRow(id, modo) {
     const j = D.jogos[id], c = confById(D, j.confronto), k = catById(D, j.categoria);
@@ -2789,7 +2997,7 @@ body.pubmode main{padding-top:14px}
     const soma = (+j.pa || 0) + (+j.pb || 0);
     const aviso = D.gamesPorJogo && j.pa != null && j.pb != null && soma !== +D.gamesPorJogo ? ` <span style="color:var(--amber)" title="Soma diferente de ${D.gamesPorJogo} games">\u26A0 soma ${soma}</span>` : "";
     return `<div class="jogo st-${j.status}">
-    <div class="meta">${esc3(meta)}${aviso}</div>
+    <div class="meta">${esc4(meta)}${aviso}</div>
     <div class="da">${duplaBox(c.a, j.categoria, wa, false)}</div>
     <input class="sc sa" type="number" min="0" inputmode="numeric" value="${j.pa ?? ""}" data-score="${id}" data-side="pa">
     <span class="x muted">\xD7</span>
@@ -2804,7 +3012,7 @@ body.pubmode main{padding-top:14px}
     const lado = (e) => {
       const eq = equipeById(D, e);
       const n = dupla(e, j.categoria);
-      return `<div class="cd"><span class="sw" style="background:${esc3(eq?.cor)}"></span>${n ? esc3(n) : `<span class="muted">${esc3(eq?.nome)} \xB7 a definir</span>`}</div>`;
+      return `<div class="cd"><span class="sw" style="background:${esc4(eq?.cor)}"></span>${n ? esc4(n) : `<span class="muted">${esc4(eq?.nome)} \xB7 a definir</span>`}</div>`;
     };
     return `<div class="cell-duplas">${lado(c.a)}${lado(c.b)}</div>`;
   }
@@ -2817,7 +3025,7 @@ body.pubmode main{padding-top:14px}
     const optsFor = (cur) => `<option value="">\u2014</option>` + allIds.map((id) => {
       const j = D.jogos[id];
       const where = j.slot != null && j.quadra != null && id !== cur ? ` (${slotLbl(j)} ${quadraLbl(j)})` : "";
-      return `<option value="${id}" ${id === cur ? "selected" : ""}>${esc3(jogoLabel(id) + where)}</option>`;
+      return `<option value="${id}" ${id === cur ? "selected" : ""}>${esc4(jogoLabel(id) + where)}</option>`;
     }).join("");
     const semGrade = Object.entries(D.jogos).filter(([, j]) => j.slot == null || j.quadra == null || !D.horarios[j.slot] || !D.quadras[j.quadra]);
     const ultimo = Math.max(-1, ...Object.values(D.jogos).filter((j) => j.slot != null).map((j) => j.slot));
@@ -2828,7 +3036,7 @@ body.pubmode main{padding-top:14px}
   ${vagas2 || sobra > 0 ? `<div class="card warn row"><span>\u26A0\uFE0F ${vagas2 ? `<b>${vagas2} quadra(s) vaga(s)</b> no meio da grade` : ""}${vagas2 && sobra > 0 ? " e " : ""}${sobra > 0 ? `<b>${sobra} hor\xE1rio(s) sobrando</b> no fim` : ""}.</span><span class="spacer"></span><button class="btn primary" data-act="compactar">Compactar agora</button></div>` : ""}
   <div class="card"><div class="row">
     <b>Hor\xE1rios</b><span class="muted small">${D.horarios.length} hor\xE1rios \xD7 ${D.quadras.length} quadras = ${D.horarios.length * D.quadras.length} vagas para ${Object.keys(D.jogos).length} jogos \xB7 ${jogosSeguidos(D)} jogo(s) de dupla em hor\xE1rios seguidos</span><span class="spacer"></span>
-    <label class="small muted">In\xEDcio <input type="text" inputmode="numeric" maxlength="5" placeholder="08:00" style="width:70px" id="g-ini" value="${esc3(D.horarios[0] || "08:00")}"></label>
+    <label class="small muted">In\xEDcio <input type="text" inputmode="numeric" maxlength="5" placeholder="08:00" style="width:70px" id="g-ini" value="${esc4(D.horarios[0] || "08:00")}"></label>
     <label class="small muted">Intervalo (min) <input type="number" id="g-int" value="${ui.intervalo || 25}" style="width:70px"></label>
     <button class="btn sm" data-act="recalc-horarios">Recalcular hor\xE1rios</button>
     <button class="btn sm" data-act="add-slot">+ Hor\xE1rio</button>
@@ -2838,21 +3046,21 @@ body.pubmode main{padding-top:14px}
     <button class="btn sm danger" data-act="limpar-grade">Limpar grade</button>
   </div>
   <div class="legend" style="margin-top:8px"><span>Escolha o jogo em cada quadra/hor\xE1rio \u2014 se ele j\xE1 estava em outro lugar, os dois trocam de posi\xE7\xE3o.</span><span style="color:var(--red)">Contorno vermelho = conflito (mesma dupla em dois jogos no mesmo hor\xE1rio ou quadra ocupada 2x).</span></div></div>
-  <div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${D.quadras.map((q, qi) => `<th><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc3(q)}" data-quadra-nome="${qi}" style="flex:1"><button class="btn sm danger" data-act="del-quadra" data-i="${qi}" title="Remover quadra">\u2715</button></div></th>`).join("")}</tr></thead>
-  <tbody>${D.horarios.map((h, s) => `<tr><td><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" inputmode="numeric" maxlength="5" value="${esc3(h)}" data-slot-hora="${s}" style="width:64px"><button class="btn sm" data-act="ins-slot" data-i="${s}" title="Inserir hor\xE1rio abaixo">+</button><button class="btn sm danger" data-act="del-slot" data-i="${s}" title="Remover hor\xE1rio">\u2715</button></div></td>
+  <div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${D.quadras.map((q, qi) => `<th><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc4(q)}" data-quadra-nome="${qi}" style="flex:1"><button class="btn sm danger" data-act="del-quadra" data-i="${qi}" title="Remover quadra">\u2715</button></div></th>`).join("")}</tr></thead>
+  <tbody>${D.horarios.map((h, s) => `<tr><td><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" inputmode="numeric" maxlength="5" value="${esc4(h)}" data-slot-hora="${s}" style="width:64px"><button class="btn sm" data-act="ins-slot" data-i="${s}" title="Inserir hor\xE1rio abaixo">+</button><button class="btn sm danger" data-act="del-slot" data-i="${s}" title="Remover hor\xE1rio">\u2715</button></div></td>
     ${D.quadras.map((_, q) => {
       const ids = cell[s + ":" + q] || [];
       const cur = ids[0] || "";
-      const extra = ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc3(jogoLabel(x))}</div>`).join("");
+      const extra = ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc4(jogoLabel(x))}</div>`).join("");
       const j = cur && D.jogos[cur];
       return `<td><div class="${ids.some((x) => bad.has(x)) ? "conf" : ""}"><select data-cell="${s}:${q}">${optsFor(cur)}</select></div>
         ${j ? cellDuplas(j) + `<div class="cell-info">${badge(j.status)}${isFinal(j) ? `<b>${j.pa}\xD7${j.pb}</b>` : ""}</div>` : ""}${extra}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>
   <h2>Jogos sem hor\xE1rio/quadra (${semGrade.length})</h2>
-  ${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => esc3(jogoLabel(id))).join("<br>")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}`;
+  ${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => esc4(jogoLabel(id))).join("<br>")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}`;
   }
   function tabConfrontos(el) {
-    const eqOpts = (cur) => D.equipes.map((e) => `<option value="${e.id}" ${e.id === cur ? "selected" : ""}>${esc3(e.nome)}</option>`).join("");
+    const eqOpts = (cur) => D.equipes.map((e) => `<option value="${e.id}" ${e.id === cur ? "selected" : ""}>${esc4(e.nome)}</option>`).join("");
     const sorted = [...D.confrontos].sort((a, b) => a.rodada - b.rodada);
     const avisos = [];
     const rods = [...new Set(sorted.map((c) => c.rodada))];
@@ -2873,7 +3081,7 @@ body.pubmode main{padding-top:14px}
     sorted.filter((c) => c.a === c.b).forEach((c) => avisos.push(`Rodada ${c.rodada}: equipe contra ela mesma`));
     el.innerHTML = `<div class="card row"><span class="muted small">${D.confrontos.length} confrontos \xB7 cada confronto tem ${D.categorias.length} jogos (1 por categoria)</span><span class="spacer"></span>
     <button class="btn sm" data-act="add-conf">+ Confronto</button><button class="btn sm danger" data-act="gerar-rr">Gerar todos contra todos</button></div>
-    ${avisos.length ? `<div class="card warn small">${avisos.map(esc3).join("<br>")}</div>` : ""}
+    ${avisos.length ? `<div class="card warn small">${avisos.map(esc4).join("<br>")}</div>` : ""}
     <div class="tbl-wrap"><table><thead><tr><th>Rodada</th><th>Equipe A</th><th></th><th>Equipe B</th><th class="num">Placar</th><th>Status</th><th></th></tr></thead><tbody>
     ${sorted.map((c) => {
       const r = resultadoConfronto(D, c);
@@ -2886,21 +3094,96 @@ body.pubmode main{padding-top:14px}
     }).join("")}
     </tbody></table></div>`;
   }
+  var lista = (key) => key === "espera" ? D.espera || [] : D.inscritas?.[key] || [];
+  function statusCat(catId) {
+    const n = lista(catId).length, t = D.equipes.length;
+    return n === t ? ["ok", `${n}/${t} \u2713`] : n < t ? ["falta", `${n}/${t} \xB7 faltam ${t - n}`] : ["sobra", `${n}/${t} \xB7 sobra${n - t > 1 ? "m" : ""} ${n - t}`];
+  }
+  function cardLista(key, titulo, extra = "") {
+    const itens = lista(key), destinos = [...D.categorias.map((k) => [k.id, k.nome]), ["espera", "Lista de espera"]].filter(([k]) => k !== key);
+    return `<div class="card dl-card" data-drop-lista="${key}">
+    <div class="row dl-head"><b>${esc4(titulo)}</b>${extra}</div>
+    <div class="dl-itens">${itens.map((p, i) => `<div class="dl-item" draggable="true" data-pdrag="${key}|${p.id}"><span class="dl-n">${i + 1}</span><span class="dl-grip" title="Arraste para outra categoria">\u22EE\u22EE</span>
+      <input type="text" value="${esc4(p.nome)}" data-pnome="${key}|${p.id}" placeholder="Jogador 1 / Jogador 2">
+      <select data-pmover="${key}|${p.id}" title="Mover para"><option value="">\u21AA</option>${destinos.map(([k, n]) => `<option value="${k}">${esc4(n)}</option>`).join("")}</select>
+      <button class="btn sm danger" data-act="p-del" data-p="${key}|${p.id}" title="Remover">\u2715</button></div>`).join("") || '<div class="muted small dl-vazio">Nenhuma dupla \u2014 arraste para c\xE1 ou digite abaixo.</div>'}</div>
+    <input type="text" class="dl-add" data-padd="${key}" placeholder="+ Digite a dupla e aperte Enter (pode colar v\xE1rias linhas)">
+  </div>`;
+  }
+  function tabDuplas(el) {
+    const t = D.equipes.length, cats = D.categorias.map((k) => [k, statusCat(k.id)]);
+    const ok = cats.every(([, [st]]) => st === "ok");
+    el.innerHTML = `<div class="card row"><span class="small">Cada categoria precisa ter <b>${t} duplas</b> (uma para cada equipe). Arraste as duplas entre as categorias ou use o \u21AA. O que sobrar vai para a <b>lista de espera</b>.</span><span class="spacer"></span>
+    ${ok ? `<a class="btn primary sm" href="${BASE}/admin/equipes">Tudo certo \u2192 ir para o sorteio</a>` : `<span class="badge" style="background:var(--warn-bg);color:var(--amber)">${cats.filter(([, [st]]) => st !== "ok").length} categoria(s) para acertar</span>`}</div>
+  <div class="dl-grid">${cats.map(([k, [st, txt]]) => cardLista(k.id, k.nome, `<span class="spacer"></span><span class="dl-st ${st}">${txt}</span><button class="btn sm danger" data-act="cat-excluir" data-cat-id="${k.id}" title="Eliminar esta categoria do torneio">Eliminar categoria</button>`)).join("")}
+  ${cardLista("espera", "\u23F3 Lista de espera", `<span class="spacer"></span><span class="muted small">${lista("espera").length} dupla(s) \xB7 entram se houver desist\xEAncia</span>`)}</div>`;
+  }
+  async function moverDupla(de, pid, para) {
+    if (!para || de === para) return;
+    const ins = JSON.parse(JSON.stringify(D.inscritas || {}));
+    let esp = [...D.espera || []];
+    const get = (k) => k === "espera" ? esp : ins[k] || (ins[k] = []);
+    const src = get(de), i = src.findIndex((p2) => p2.id === pid);
+    if (i < 0) return;
+    const [p] = src.splice(i, 1);
+    get(para).push(p);
+    const nome2 = para === "espera" ? "lista de espera" : catById(D, para)?.nome;
+    return save({ inscritas: ins, espera: esp }, `${p.nome} \u2192 ${nome2}`);
+  }
+  function addDuplas(key, texto) {
+    const nomes = String(texto).split(/\r?\n|;/).map((x) => x.trim()).filter(Boolean);
+    if (!nomes.length) return;
+    const novas = nomes.map((nome2) => ({ id: uid("p"), nome: nome2 }));
+    if (key === "espera") return save({ espera: [...D.espera || [], ...novas] }, `${novas.length} dupla(s) na lista de espera`);
+    return save({ [`inscritas.${key}`]: [...lista(key), ...novas] }, `${novas.length} dupla(s) adicionada(s)`);
+  }
   function tabEquipes(el) {
-    el.innerHTML = `<div class="card row"><span class="muted small">Edite o nome/cor de cada equipe e as duplas de cada categoria. Tudo salva automaticamente.</span><span class="spacer"></span><button class="btn sm" data-act="add-eq">+ Equipe</button></div>
+    const t = D.equipes.length, pend = D.categorias.filter((k) => lista(k.id).length !== t);
+    const sorteado = D.sorteio?.em;
+    el.innerHTML = `<div class="card sorteio-bar"><div><h3 style="margin:0">\u{1F3B2} Sorteio das duplas nas equipes</h3>
+      <p class="muted small" style="margin:4px 0 0">Cada equipe recebe 1 dupla de cada categoria, sorteada de forma aleat\xF3ria (embaralhamento criptogr\xE1fico do navegador). A anima\xE7\xE3o mostra categoria por categoria \u2014 ideal para filmar.</p>
+      ${sorteado ? `<p class="small" style="margin:6px 0 0">\u2705 Sorteio realizado em <b>${new Date(sorteado).toLocaleString("pt-BR")}</b>.</p>` : ""}
+      ${pend.length ? `<p class="small" style="margin:6px 0 0;color:var(--amber)">\u26A0 Antes do sorteio, acerte em <a href="${BASE}/admin/duplas">3. Duplas</a>: ${pend.map((k) => `${esc4(k.nome)} (${lista(k.id).length}/${t})`).join(", ")}.</p>` : ""}</div>
+    <span class="spacer"></span><button class="btn primary big" data-act="sortear" ${pend.length || t < 2 ? "disabled" : ""}>${sorteado ? "\u{1F3B2} Sortear novamente" : "\u{1F3B2} Iniciar sorteio"}</button></div>
+  <div class="card row"><span class="muted small">Nome e cor das equipes. Depois do sorteio, d\xE1 para ajustar uma dupla manualmente no campo dela.</span><span class="spacer"></span><button class="btn sm" data-act="add-eq">+ Equipe</button></div>
   <div class="grid2">${D.equipes.map((e, i) => `<div class="card">
-    <div class="row" style="margin-bottom:10px"><input type="color" value="${esc3(e.cor)}" data-eq="${i}" data-k="cor"><input type="text" value="${esc3(e.nome)}" data-eq="${i}" data-k="nome" style="flex:1;font-weight:700"><button class="btn sm danger" data-act="del-eq" data-i="${i}">\u2715</button></div>
-    <table><tbody>${D.categorias.map((k) => `<tr><td class="small muted" style="width:110px">${esc3(k.nome)}</td><td><input type="text" value="${esc3(dupla(e.id, k.id))}" data-dupla="${e.id}.${k.id}" placeholder="Jogador 1 e Jogador 2" style="width:100%"></td></tr>`).join("")}</tbody></table>
+    <div class="row" style="margin-bottom:10px"><input type="color" value="${esc4(e.cor)}" data-eq="${i}" data-k="cor"><input type="text" value="${esc4(e.nome)}" data-eq="${i}" data-k="nome" style="flex:1;font-weight:700"><button class="btn sm danger" data-act="del-eq" data-i="${i}">\u2715</button></div>
+    <table><tbody>${D.categorias.map((k) => `<tr><td class="small muted" style="width:110px">${esc4(k.nome)}</td><td><input type="text" value="${esc4(dupla(e.id, k.id))}" data-dupla="${e.id}.${k.id}" placeholder="\u2014 aguardando sorteio \u2014" style="width:100%"></td></tr>`).join("")}</tbody></table>
   </div>`).join("")}</div>`;
+  }
+  async function sortear() {
+    const t = D.equipes.length;
+    if (D.categorias.some((k) => lista(k.id).length !== t)) return alert("Cada categoria precisa ter exatamente uma dupla por equipe.");
+    if (D.sorteio?.em && !confirm("O sorteio j\xE1 foi feito. Sortear novamente vai trocar as duplas de todas as equipes. Continuar?")) return;
+    const rnd = (n) => {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return a[0] % n;
+    };
+    const embaralhar = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = rnd(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const resultado = {};
+    for (const k of D.categorias) resultado[k.id] = embaralhar(lista(k.id)).map((p) => p.nome);
+    const ok = await animarSorteio({ nome: D.nome, categorias: D.categorias, equipes: D.equipes, resultado });
+    if (!ok) return toast("Sorteio cancelado \u2014 nada foi alterado");
+    const u = { sorteio: { em: Date.now() } };
+    D.equipes.forEach((e, i) => D.categorias.forEach((k) => u[`duplas.${e.id}.${k.id}`] = resultado[k.id][i]));
+    return save(u, "Sorteio salvo nas equipes");
   }
   function tabCategorias(el) {
     el.innerHTML = `<div class="card row"><span class="muted small">Cada categoria vira um jogo em cada confronto.</span><span class="spacer"></span><button class="btn sm" data-act="add-cat">+ Categoria</button></div>
-  <div class="tbl-wrap"><table><tbody>${D.categorias.map((k, i) => `<tr><td style="width:40px" class="muted">${i + 1}</td><td><input type="text" value="${esc3(k.nome)}" data-cat="${i}" style="width:100%;max-width:360px"></td>
+  <div class="tbl-wrap"><table><tbody>${D.categorias.map((k, i) => `<tr><td style="width:40px" class="muted">${i + 1}</td><td><input type="text" value="${esc4(k.nome)}" data-cat="${i}" style="width:100%;max-width:360px"></td>
   <td style="width:180px"><button class="btn sm" data-act="cat-up" data-i="${i}" ${i ? "" : "disabled"}>\u2191</button> <button class="btn sm" data-act="cat-down" data-i="${i}" ${i < D.categorias.length - 1 ? "" : "disabled"}>\u2193</button> <button class="btn sm danger" data-act="del-cat" data-i="${i}">Remover</button></td></tr>`).join("")}</tbody></table></div>`;
   }
   function tabConfig(el) {
     el.innerHTML = `<div class="card"><h3 style="margin-top:0">Torneio</h3>
-    <div class="row"><label style="flex:1">Nome<br><input type="text" value="${esc3(D.nome)}" data-root="nome" style="width:100%"></label>
+    <div class="row"><label style="flex:1">Nome<br><input type="text" value="${esc4(D.nome)}" data-root="nome" style="width:100%"></label>
     <label>Games por jogo (soma dos dois lados)<br><input type="number" min="0" value="${D.gamesPorJogo ?? ""}" data-root="gamesPorJogo" data-type="num" style="width:120px"></label></div>
     <p class="muted small">Games por jogo serve s\xF3 para avisar quando um placar n\xE3o fecha a soma (ex.: 5\xD74 = 9). Deixe vazio para desativar.</p></div>
   <div class="card"><h3 style="margin-top:0">Backup</h3><div class="row">
@@ -2973,6 +3256,15 @@ body.pubmode main{padding-top:14px}
       return save({ equipes: es }, "Equipe salva");
     }
     if (ds.dupla) return save({ ["duplas." + ds.dupla]: t.value.trim() }, "Dupla salva");
+    if (ds.pnome) {
+      const [k, id] = ds.pnome.split("|");
+      const l = lista(k).map((p) => p.id === id ? { ...p, nome: t.value.trim() } : p);
+      return save(k === "espera" ? { espera: l } : { [`inscritas.${k}`]: l }, "Dupla salva");
+    }
+    if (ds.pmover) {
+      const [k, id] = ds.pmover.split("|");
+      return moverDupla(k, id, t.value);
+    }
     if (ds.cat != null) {
       const ks = D.categorias.map((x, i) => i === +ds.cat ? { ...x, nome: t.value } : x);
       return save({ categorias: ks }, "Categoria salva");
@@ -3105,6 +3397,26 @@ body.pubmode main{padding-top:14px}
         for (const [id, p] of Object.entries(g)) Object.assign(jogos2[id], p);
         return save({ confrontos: cs, jogos: jogos2 }, "Confrontos gerados \u2014 confira a grade");
       }
+      case "p-del": {
+        const [k, id] = b.dataset.p.split("|");
+        const p = lista(k).find((x) => x.id === id);
+        if (!confirm(`Remover a dupla ${p?.nome || ""}?`)) return;
+        const l = lista(k).filter((x) => x.id !== id);
+        return save(k === "espera" ? { espera: l } : { [`inscritas.${k}`]: l }, "Dupla removida");
+      }
+      case "cat-excluir": {
+        const k = catById(D, b.dataset.catId);
+        const n = lista(k.id).length;
+        if (!confirm(`Eliminar a categoria ${k.nome} do torneio?
+
+Os jogos dela saem dos confrontos e da grade${n ? `, e as ${n} dupla(s) v\xE3o para a lista de espera` : ""}.`)) return;
+        const ins = { ...D.inscritas || {} };
+        const vai = ins[k.id] || [];
+        delete ins[k.id];
+        return saveStructural({ categorias: D.categorias.filter((x) => x.id !== k.id), inscritas: ins, espera: [...D.espera || [], ...vai] }, `Categoria ${k.nome} eliminada`);
+      }
+      case "sortear":
+        return sortear();
       case "add-eq": {
         const id = uid("e");
         const d = {};
@@ -3119,9 +3431,14 @@ body.pubmode main{padding-top:14px}
       }
       case "add-cat":
         return saveStructural({ categorias: [...D.categorias, { id: uid("k"), nome: "Nova categoria" }] }, "Categoria adicionada \u2014 os novos jogos ficam sem hor\xE1rio");
-      case "del-cat":
-        if (!confirm(`Remover a categoria ${D.categorias[i].nome} e todos os jogos dela?`)) return;
-        return saveStructural({ categorias: D.categorias.filter((_, k) => k !== i) }, "Categoria removida");
+      case "del-cat": {
+        const k = D.categorias[i];
+        if (!confirm(`Remover a categoria ${k.nome} e todos os jogos dela? As duplas inscritas nela v\xE3o para a lista de espera.`)) return;
+        const ins = { ...D.inscritas || {} };
+        const vai = ins[k.id] || [];
+        delete ins[k.id];
+        return saveStructural({ categorias: D.categorias.filter((_, x) => x !== i), inscritas: ins, espera: [...D.espera || [], ...vai] }, "Categoria removida");
+      }
       case "cat-up":
       case "cat-down": {
         const ks = [...D.categorias];
@@ -3156,6 +3473,52 @@ body.pubmode main{padding-top:14px}
         return;
     }
   });
+  on(document, "keydown", (e) => {
+    const t = e.target;
+    if (e.key === "Enter" && t.dataset?.padd) {
+      e.preventDefault();
+      const v = t.value;
+      t.value = "";
+      typing = false;
+      addDuplas(t.dataset.padd, v);
+    }
+  });
+  on(document, "paste", (e) => {
+    const t = e.target;
+    if (!t.dataset?.padd) return;
+    const txt = e.clipboardData?.getData("text") || "";
+    if (/\n/.test(txt.trim())) {
+      e.preventDefault();
+      typing = false;
+      addDuplas(t.dataset.padd, txt);
+    }
+  });
+  on(document, "dragstart", (e) => {
+    const it = e.target.closest?.("[data-pdrag]");
+    if (!it) return;
+    e.dataTransfer.setData("text/plain", it.dataset.pdrag);
+    e.dataTransfer.effectAllowed = "move";
+    it.classList.add("drag");
+  });
+  on(document, "dragend", (e) => {
+    e.target.closest?.("[data-pdrag]")?.classList.remove("drag");
+    document.querySelectorAll(".dl-card.over").forEach((x) => x.classList.remove("over"));
+  });
+  on(document, "dragover", (e) => {
+    const c = e.target.closest?.("[data-drop-lista]");
+    if (!c) return;
+    e.preventDefault();
+    document.querySelectorAll(".dl-card.over").forEach((x) => x !== c && x.classList.remove("over"));
+    c.classList.add("over");
+  });
+  on(document, "drop", (e) => {
+    const c = e.target.closest?.("[data-drop-lista]");
+    if (!c) return;
+    e.preventDefault();
+    c.classList.remove("over");
+    const [de, id] = (e.dataTransfer.getData("text/plain") || "").split("|");
+    if (id) moverDupla(de, id, c.dataset.dropLista);
+  });
   var missingDoc = false;
   function renderMissing() {
     if (route().p === "admin" && !authed) return renderLogin();
@@ -3168,7 +3531,7 @@ body.pubmode main{padding-top:14px}
     try {
       await store.init();
     } catch (e) {
-      $app.innerHTML = `<div class="card warn">Erro ao conectar: ${esc3(e.message)}</div>`;
+      $app.innerHTML = `<div class="card warn">Erro ao conectar: ${esc4(e.message)}</div>`;
       return;
     }
     store.onAuth((ok) => {
@@ -3197,7 +3560,7 @@ body.pubmode main{padding-top:14px}
   var app_exports2 = {};
   __export(app_exports2, {
     DEFAULT_DATA: () => DEFAULT_DATA2,
-    esc: () => esc6,
+    esc: () => esc7,
     faseLabel: () => faseLabel,
     nomeDupla: () => nomeDupla,
     normDia: () => normDia2,
@@ -3395,8 +3758,8 @@ body.pubmode main{padding-top:14px}
   }
   var nomeFase = (d, id) => NOMES_FASE[faseMata(d, id)] || "Fase";
   function chaveCalculada(letras) {
-    const lista = [...letras.map((g) => ({ g, p: 1 })), ...[...letras].reverse().map((g) => ({ g, p: 2 }))];
-    const Q = lista.length, P = nextPow2(Q);
+    const lista2 = [...letras.map((g) => ({ g, p: 1 })), ...[...letras].reverse().map((g) => ({ g, p: 2 }))];
+    const Q = lista2.length, P = nextPow2(Q);
     let o = [1, 2];
     while (o.length < P) {
       const m = o.length * 2 + 1;
@@ -3404,7 +3767,7 @@ body.pubmode main{padding-top:14px}
     }
     let ladoAtual = [];
     for (let i = 0; i < P; i += 2) {
-      const A = o[i] <= Q ? lista[o[i] - 1] : null, B = o[i + 1] <= Q ? lista[o[i + 1] - 1] : null;
+      const A = o[i] <= Q ? lista2[o[i] - 1] : null, B = o[i + 1] <= Q ? lista2[o[i + 1] - 1] : null;
       ladoAtual.push(A && B ? { jogo: [A, B] } : { direto: A || B });
     }
     const jogos2 = [];
@@ -3423,10 +3786,10 @@ body.pubmode main{padding-top:14px}
     materializa(nivel[0]);
     return jogos2;
   }
-  function jogosMata(catId, lista, grupoIdPorLetra) {
+  function jogosMata(catId, lista2, grupoIdPorLetra) {
     const id = (n) => `${catId}_m${n}`, out = {};
     const lado = (t) => t.v ? { vence: id(t.v) } : { grupo: grupoIdPorLetra[t.g], letra: t.g, pos: t.p };
-    for (const x of lista) out[id(x.j)] = { cat: catId, fase: "mata", num: x.j, srcA: lado(x.a), srcB: lado(x.b), sets: [], status: "agendado", dia: null, hora: null, quadra: null };
+    for (const x of lista2) out[id(x.j)] = { cat: catId, fase: "mata", num: x.j, srcA: lado(x.a), srcB: lado(x.b), sets: [], status: "agendado", dia: null, hora: null, quadra: null };
     return out;
   }
   function duplaDaPosicao(d, grupoId, pos) {
@@ -3809,13 +4172,13 @@ body.pubmode main{padding-top:14px}
       jogos2[`${g.id}_j${i + 1}`] = { cat: catId, fase: "grupo", grupo: g.id, ordem: i, a, b, sets: [], status: "agendado", dia: null, hora: null, quadra: null };
     });
     const porLetra = Object.fromEntries(grupos.map((g) => [g.nome, g.id]));
-    const lista = bate ? linha.jogos : grupos.length > 1 || (grupos[0]?.duplas.length ?? 0) > 2 ? chaveCalculada(grupos.map((g) => g.nome)) : [];
-    Object.assign(jogos2, jogosMata(catId, lista, porLetra));
+    const lista2 = bate ? linha.jogos : grupos.length > 1 || (grupos[0]?.duplas.length ?? 0) > 2 ? chaveCalculada(grupos.map((g) => g.nome)) : [];
+    Object.assign(jogos2, jogosMata(catId, lista2, porLetra));
     return { jogos: jogos2, origem: bate ? "tabela" : "calculada" };
   }
 
   // build/deploy-src/js/grupos/tv.js
-  var esc4 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var D2 = null;
   var nome = (id) => {
     const x = D2.duplas[id];
@@ -3828,12 +4191,12 @@ body.pubmode main{padding-top:14px}
   function catTabs(ui3, saveUi3, key) {
     if (!D2.categorias.some((c) => c.id === ui3[key])) ui3[key] = D2.categorias[0]?.id;
     if (!multi()) return "";
-    return `<div class="ctabs">${D2.categorias.map((c) => `<a href="javascript:void 0" data-pubcat="${c.id}" data-key="${key}" class="${c.id === ui3[key] ? "on" : ""}">${esc4(c.nome)}</a>`).join("")}</div>`;
+    return `<div class="ctabs">${D2.categorias.map((c) => `<a href="javascript:void 0" data-pubcat="${c.id}" data-key="${key}" class="${c.id === ui3[key] ? "on" : ""}">${esc5(c.nome)}</a>`).join("")}</div>`;
   }
   function tabelaGrupo(g, compact) {
     const cl = classificacaoGrupo(D2, g);
     return `<table class="pgt"><thead><tr><th>Dupla</th><th class="num">Vit.</th><th class="num">Saldo sets</th><th class="num">Saldo games</th></tr></thead><tbody>
-  ${cl.map((r) => `<tr class="${grupoCompleto(D2, g.id) && r.pos <= 2 && !r.empate ? "cls" : ""}"><td>${nome(r.id).map((n) => `<div>${esc4(n)}</div>`).join("")}${r.sorteio ? '<div class="tie-note">\u{1F3B2} desempate por sorteio</div>' : r.empate ? '<div class="tie-note pend">empate \u2014 aguardando sorteio</div>' : ""}</td><td class="num"><b>${r.v}</b></td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}
+  ${cl.map((r) => `<tr class="${grupoCompleto(D2, g.id) && r.pos <= 2 && !r.empate ? "cls" : ""}"><td>${nome(r.id).map((n) => `<div>${esc5(n)}</div>`).join("")}${r.sorteio ? '<div class="tie-note">\u{1F3B2} desempate por sorteio</div>' : r.empate ? '<div class="tie-note pend">empate \u2014 aguardando sorteio</div>' : ""}</td><td class="num"><b>${r.v}</b></td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}
   </tbody></table>`;
   }
   var MES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -3847,8 +4210,8 @@ body.pubmode main{padding-top:14px}
     const per = ds.length ? ds.length > 1 ? `DE <b>${diaCurto(ds[0])}</b> AT\xC9 <b>${diaCurto(ds.at(-1))}</b>` : `<b>${diaCurto(ds[0])}</b>` : "";
     const chips = String(D2.local || "").split("\xB7").map((x) => x.trim()).filter(Boolean);
     const tel = String(D2.contato || "").replace(/[^\d+]/g, "");
-    return `<div class="gp-h"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt"><h1>${esc4(D2.nome)}</h1>${chips.length ? `<div class="gp-chips">${chips.map((c) => `<span>${esc4(c)}</span>`).join("")}</div>` : ""}</div>
-    <div class="gp-info">${per ? `<div>\u{1F4C5} ${per}</div>` : ""}${D2.contato ? `<a ${tel.length >= 8 ? `href="tel:${tel}"` : ""}>\u{1F4DE} ${esc4(D2.contato)}</a>` : ""}</div></div>
+    return `<div class="gp-h"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt"><h1>${esc5(D2.nome)}</h1>${chips.length ? `<div class="gp-chips">${chips.map((c) => `<span>${esc5(c)}</span>`).join("")}</div>` : ""}</div>
+    <div class="gp-info">${per ? `<div>\u{1F4C5} ${per}</div>` : ""}${D2.contato ? `<a ${tel.length >= 8 ? `href="tel:${tel}"` : ""}>\u{1F4DE} ${esc5(D2.contato)}</a>` : ""}</div></div>
   ${D2.categorias.map((c) => campeaoCard(c.id, "champ-pub")).join("")}
   <nav class="gp-tabs">${[["inscritos", "Inscritos"], ["chaveamento", "Chaveamento"], ["jogos", "Jogos"]].map(([k, l]) => `<a href="${o.BASE}/${k}" class="${view === k ? "on" : ""}">${l}</a>`).join("")}</nav>`;
   }
@@ -3857,8 +4220,8 @@ body.pubmode main{padding-top:14px}
     const gDe = {};
     for (const g of Object.values(D2.grupos)) for (const id of g.duplas) gDe[id] = g.nome;
     const ds = Object.entries(D2.duplas).filter(([, x]) => x.cat === cat).sort(([, a], [, b]) => (a.ordem || 0) - (b.ordem || 0));
-    el.innerHTML = `${headerPub("inscritos", o)}${tabs}<div class="gp-box"><div class="gp-sub">${ds.length} dupla(s) inscrita(s)${multi() ? " \xB7 " + esc4(catNome(cat)) : ""}</div>
-    <div class="gp-ins">${ds.map(([id], i) => `<div class="gp-insr"><span class="n">${i + 1}</span><div>${nome(id).map((n) => `<div>${esc4(n)}</div>`).join("")}</div>${gDe[id] ? `<span class="g">Grupo ${esc4(gDe[id])}</span>` : ""}</div>`).join("") || '<p class="muted">Nenhuma dupla inscrita ainda.</p>'}</div></div>`;
+    el.innerHTML = `${headerPub("inscritos", o)}${tabs}<div class="gp-box"><div class="gp-sub">${ds.length} dupla(s) inscrita(s)${multi() ? " \xB7 " + esc5(catNome(cat)) : ""}</div>
+    <div class="gp-ins">${ds.map(([id], i) => `<div class="gp-insr"><span class="n">${i + 1}</span><div>${nome(id).map((n) => `<div>${esc5(n)}</div>`).join("")}</div>${gDe[id] ? `<span class="g">Grupo ${esc5(gDe[id])}</span>` : ""}</div>`).join("") || '<p class="muted">Nenhuma dupla inscrita ainda.</p>'}</div></div>`;
   }
   function chaveamento(el, o) {
     const tabs = catTabs(o.ui, o.saveUi, "pc"), cat = o.ui.pc;
@@ -3867,7 +4230,7 @@ body.pubmode main{padding-top:14px}
     el.innerHTML = `${headerPub("chaveamento", o)}${tabs}
   ${gs.length ? `<div class="pgrid">${gs.map((g) => {
       const js = Object.entries(D2.jogos).filter(([, j]) => j.grupo === g.id).sort(([, a], [, b]) => ot(a, b) || a.ordem - b.ordem);
-      return `<div class="pcard"><div class="pcard-h">Grupo ${esc4(g.nome)}</div>${tabelaGrupo(g)}<div class="pcard-s">Jogos</div><div class="gp-list sm">${js.map(([id]) => gameCell(id, { quadra: true })).join("")}</div></div>`;
+      return `<div class="pcard"><div class="pcard-h">Grupo ${esc5(g.nome)}</div>${tabelaGrupo(g)}<div class="pcard-s">Jogos</div><div class="gp-list sm">${js.map(([id]) => gameCell(id, { quadra: true })).join("")}</div></div>`;
     }).join("")}</div>` : '<div class="card">Os grupos ainda n\xE3o foram definidos.</div>'}
   ${mata.length ? `<div class="pcard pfull"><div class="pcard-h">Fase eliminat\xF3ria</div><div class="mcs gp-mata">${mata.map(([id]) => mataCard(id)).join("")}</div></div>` : ""}`;
   }
@@ -3887,9 +4250,9 @@ body.pubmode main{padding-top:14px}
     };
     el.innerHTML = `${headerPub("jogos", o)}
   ${dias.length ? `<div class="gp-dias">${dias.map((d) => `<a href="javascript:void 0" data-pjdia="${d}" class="${d === dia ? "on" : ""}"><small>${semanaDe(d)}</small>${diaCurto(d)}</a>`).join("")}</div>
-  <div class="gp-busca"><input id="gp-busca" type="search" placeholder="Buscar por atleta, categoria ou chave..." value="${esc4(busca)}" autocomplete="off"><span>\u{1F50D}</span></div>
-  <div class="gp-qs">${qs.map((q) => `<a href="javascript:void 0" data-pjq="${q.id}" class="${q.id === o.ui.pjQ ? "on" : ""}"><i style="background:${cor(q.id)}"></i>${esc4(q.nome)}</a>`).join("")}</div>
-  <div class="gp-list" id="gp-list">${js.map(([id, j]) => `<div class="gp-row" data-q="${j.quadra}" data-txt="${esc4(txt(id))}">${gameCell(id, { quadra: true })}</div>`).join("")}<p class="muted gp-nada" hidden>Nenhum jogo encontrado.</p></div>` : '<div class="card">A programa\xE7\xE3o ainda n\xE3o foi montada.</div>'}`;
+  <div class="gp-busca"><input id="gp-busca" type="search" placeholder="Buscar por atleta, categoria ou chave..." value="${esc5(busca)}" autocomplete="off"><span>\u{1F50D}</span></div>
+  <div class="gp-qs">${qs.map((q) => `<a href="javascript:void 0" data-pjq="${q.id}" class="${q.id === o.ui.pjQ ? "on" : ""}"><i style="background:${cor(q.id)}"></i>${esc5(q.nome)}</a>`).join("")}</div>
+  <div class="gp-list" id="gp-list">${js.map(([id, j]) => `<div class="gp-row" data-q="${j.quadra}" data-txt="${esc5(txt(id))}">${gameCell(id, { quadra: true })}</div>`).join("")}<p class="muted gp-nada" hidden>Nenhum jogo encontrado.</p></div>` : '<div class="card">A programa\xE7\xE3o ainda n\xE3o foi montada.</div>'}`;
     const filtrar = () => {
       const b = busca.trim().toLowerCase(), list = el.querySelector("#gp-list");
       if (!list) return;
@@ -3934,7 +4297,7 @@ body.pubmode main{padding-top:14px}
     return `${String(t.getDate()).padStart(2, "0")}/${String(t.getMonth() + 1).padStart(2, "0")}/${t.getFullYear()}`;
   };
   var hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  var nomeLado = (id, label) => id ? nome(id).map((n) => `<div>${esc4(n)}</div>`).join("") : `<div class="tbd">${esc4(label || "A definir")}</div>`;
+  var nomeLado = (id, label) => id ? nome(id).map((n) => `<div>${esc5(n)}</div>`).join("") : `<div class="tbd">${esc5(label || "A definir")}</div>`;
   function setsCol(j, lado) {
     if (j.wo) return `<div class="gs-sc wo ${j.wo === lado ? "l" : "w"}"><b>W.</b><b>O.</b><b>${j.wo === lado ? "\u2715" : "\u2713"}</b></div>`;
     const sets = (j.sets || []).filter((x) => x && (x.a != null || x.b != null) && (x.a !== "" || x.b !== ""));
@@ -3963,8 +4326,8 @@ body.pubmode main{padding-top:14px}
     const c = campeao(catId);
     if (!c) return "";
     const j = D2.jogos[c.jogo], w = vencedorJogo(D2, j);
-    return `<div class="champ ${cls}"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Campe\xF5es${multi() ? " \xB7 " + esc4(catNome(catId)) : ""}</small>
-    <b>${nome(c.id).map(esc4).join("<br>")}</b>${c.vice ? `<span>Final: ${esc4(placarTxt(j, w))} contra ${esc4(nome(c.vice).join(" / "))}</span>` : ""}</div></div>`;
+    return `<div class="champ ${cls}"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Campe\xF5es${multi() ? " \xB7 " + esc5(catNome(catId)) : ""}</small>
+    <b>${nome(c.id).map(esc5).join("<br>")}</b>${c.vice ? `<span>Final: ${esc5(placarTxt(j, w))} contra ${esc5(nome(c.vice).join(" / "))}</span>` : ""}</div></div>`;
   }
   function campeoesHtml(d) {
     D2 = d;
@@ -3973,14 +4336,14 @@ body.pubmode main{padding-top:14px}
   function campeoesTopo() {
     const cs = D2.categorias.map((c) => [c, campeao(c.id)]).filter(([, x]) => x);
     if (!cs.length) return "";
-    return `<div class="champ champ-top"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Campe\xF5es</small><b>${cs.map(([c, x]) => `${multi() ? `<em>${esc4(c.nome)}:</em> ` : ""}${esc4(nome(x.id).join(" / "))}`).join(" \xB7 ")}</b></div></div>`;
+    return `<div class="champ champ-top"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Campe\xF5es</small><b>${cs.map(([c, x]) => `${multi() ? `<em>${esc5(c.nome)}:</em> ` : ""}${esc5(nome(x.id).join(" / "))}`).join(" \xB7 ")}</b></div></div>`;
   }
   var trofeu = (id, lado, w) => ehFinal(id) && D2.jogos[id].status === "finalizado" && w === lado ? '<i class="tro">\u{1F3C6}</i>' : "";
   function gameCell(id, op = {}) {
     const j = D2.jogos[id], p = duplasJogo(D2, j), w = vencedorJogo(D2, j);
     return `<div class="gc st-${j.status}">
     <div class="gc-d l ${w === "a" ? "w" : w ? "x" : ""}">${trofeu(id, "a", w)}${nomeLado(p.a, lblCurto(p.la))}</div>${setsCol(j, "a")}
-    <div class="gc-m"><span class="gc-h">${esc4(j.hora || "")}</span>${multi() ? `<span class="gc-c">${esc4(catNome(j.cat))}</span>` : ""}<span class="gc-f">${esc4(faseCurta(id))}</span>${op.quadra ? `<span class="gc-q">${esc4(quadra(j) || "sem quadra")}${j.dia && op.quadra === "dia" ? " \xB7 " + esc4(ddmm(j.dia)) : ""}</span>` : ""}${j.status === "andamento" ? '<span class="gc-live">\u25CF em quadra</span>' : ""}</div>
+    <div class="gc-m"><span class="gc-h">${esc5(j.hora || "")}</span>${multi() ? `<span class="gc-c">${esc5(catNome(j.cat))}</span>` : ""}<span class="gc-f">${esc5(faseCurta(id))}</span>${op.quadra ? `<span class="gc-q">${esc5(quadra(j) || "sem quadra")}${j.dia && op.quadra === "dia" ? " \xB7 " + esc5(ddmm(j.dia)) : ""}</span>` : ""}${j.status === "andamento" ? '<span class="gc-live">\u25CF em quadra</span>' : ""}</div>
     ${setsCol(j, "b")}<div class="gc-d r ${w === "b" ? "w" : w ? "x" : ""}">${trofeu(id, "b", w)}${nomeLado(p.b, lblCurto(p.lb))}</div></div>`;
   }
   function diaAtual(o) {
@@ -4013,7 +4376,7 @@ body.pubmode main{padding-top:14px}
     for (let m = ini; m <= fim; m += 30) linhas.push(m);
     const ot = porTempo(), foco = js.filter(([, j]) => j.status !== "finalizado").sort(([, a], [, b]) => ot(a, b))[0];
     const html = `<div class="gv" style="--h:${(fim - ini) * PX / 10}em;--n:${qids.length}" data-foco="${foco ? (pos[foco[0]].m - ini) * PX / 10 : -1}" data-ini="${ini}" data-fim="${fim}" data-px="${PX}" data-hoje="${dia === hoje() ? 1 : ""}">
-    <div class="gv-head"><div class="gv-tc"></div>${qids.map((q2) => `<div class="gv-qh">${esc4(D2.quadras.find((x) => x.id === q2)?.nome || q2)}</div>`).join("")}</div>
+    <div class="gv-head"><div class="gv-tc"></div>${qids.map((q2) => `<div class="gv-qh">${esc5(D2.quadras.find((x) => x.id === q2)?.nome || q2)}</div>`).join("")}</div>
     <div class="gv-body"><div class="gv-tc">${linhas.map((m) => `<span style="top:${y(m)}"><b>${hm(m)}</b></span>`).join("")}</div>
       ${qids.map((q2) => `<div class="gv-col">${linhas.map((m) => `<i class="gv-ln ${m % 60 ? "half" : ""}" style="top:${y(m)}"></i>`).join("")}${js.filter(([, j]) => j.quadra === q2).map(([id]) => `<div class="gv-g" style="top:${y(pos[id].m)};height:${pos[id].int * PX / 10}em">${gameCell(id)}</div>`).join("")}</div>`).join("")}
       <div class="gv-now" hidden><span></span></div>
@@ -4030,19 +4393,19 @@ body.pubmode main{padding-top:14px}
       }
       return h + gameCell(id);
     }).join("") + (!marcou ? `<div class="gm-now"><span>${hm(mAgora)}</span></div>` : "");
-    const mob = `<div class="gm"><div class="gm-tabs">${qids.map((x) => `<a href="javascript:void 0" data-avq="${x}" class="${x === q ? "on" : ""}">${esc4(D2.quadras.find((z) => z.id === x)?.nome || x)}</a>`).join("")}</div><div class="gm-list">${itens}</div></div>`;
+    const mob = `<div class="gm"><div class="gm-tabs">${qids.map((x) => `<a href="javascript:void 0" data-avq="${x}" class="${x === q ? "on" : ""}">${esc5(D2.quadras.find((z) => z.id === x)?.nome || x)}</a>`).join("")}</div><div class="gm-list">${itens}</div></div>`;
     return { html: html + mob, dias, dia };
   }
   function mataCard(id) {
     const j = D2.jogos[id], p = duplasJogo(D2, j), w = vencedorJogo(D2, j);
     return `<div class="mc st-${j.status} ${ehFinal(id) ? "final" : ""}"><div class="mc-d l ${w === "a" ? "w" : ""}">${trofeu(id, "a", w)}${nomeLado(p.a, p.la)}</div>${setsCol(j, "a")}
-    <div class="mc-m"><span class="mc-q">${esc4(quadra(j) || "\u2014")}</span><span class="mc-dt">${esc4(j.dia || "sem data")}</span><span class="mc-h">${esc4(j.hora || "--:--")}</span><span class="mc-f">${esc4(faseCurta(id))}</span></div>
+    <div class="mc-m"><span class="mc-q">${esc5(quadra(j) || "\u2014")}</span><span class="mc-dt">${esc5(j.dia || "sem data")}</span><span class="mc-h">${esc5(j.hora || "--:--")}</span><span class="mc-f">${esc5(faseCurta(id))}</span></div>
     ${setsCol(j, "b")}<div class="mc-d r ${w === "b" ? "w" : ""}">${trofeu(id, "b", w)}${nomeLado(p.b, p.lb)}</div></div>`;
   }
   function grupoMini(g) {
     const cl = classificacaoGrupo(D2, g), comp = grupoCompleto(D2, g.id);
     const sn = (x) => (x > 0 ? "+" : "") + x;
-    return `<table class="agt"><thead><tr><th>Grupo ${esc4(g.nome)}</th><th>V</th><th>SS</th><th>SG</th></tr></thead><tbody>${cl.map((r) => `<tr class="${comp && r.pos <= 2 && !r.empate ? "cls" : ""}"><td>${nome(r.id).map((n) => `<div>${esc4(n)}</div>`).join("")}${r.sorteio ? "<small>\u{1F3B2} sorteio</small>" : r.empate ? '<small class="pend">aguardando sorteio</small>' : ""}</td><td><b>${r.v}</b></td><td>${sn(r.ss)}</td><td>${sn(r.sg)}</td></tr>`).join("")}</tbody></table>`;
+    return `<table class="agt"><thead><tr><th>Grupo ${esc5(g.nome)}</th><th>V</th><th>SS</th><th>SG</th></tr></thead><tbody>${cl.map((r) => `<tr class="${comp && r.pos <= 2 && !r.empate ? "cls" : ""}"><td>${nome(r.id).map((n) => `<div>${esc5(n)}</div>`).join("")}${r.sorteio ? "<small>\u{1F3B2} sorteio</small>" : r.empate ? '<small class="pend">aguardando sorteio</small>' : ""}</td><td><b>${r.v}</b></td><td>${sn(r.ss)}</td><td>${sn(r.sg)}</td></tr>`).join("")}</tbody></table>`;
   }
   var side = { idx: 0, desde: Date.now() };
   var catsComGrupo = () => D2.categorias.filter((c) => gruposDaCat(D2, c.id).length);
@@ -4051,7 +4414,7 @@ body.pubmode main{padding-top:14px}
     if (!cats.length) return '<div class="as-cat">Fase de grupos</div><p class="muted">Os grupos aparecem aqui assim que forem definidos.</p>';
     side.idx %= cats.length;
     const c = cats[side.idx];
-    return `<div class="as-cat">${cats.length > 1 ? `<small>Categoria ${side.idx + 1} de ${cats.length}</small>` : ""}<b>${esc4(c.nome)}</b>${cats.length > 1 ? `<div class="as-dots">${cats.map((_, i) => `<i data-cati="${i}" class="${i === side.idx ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>
+    return `<div class="as-cat">${cats.length > 1 ? `<small>Categoria ${side.idx + 1} de ${cats.length}</small>` : ""}<b>${esc5(c.nome)}</b>${cats.length > 1 ? `<div class="as-dots">${cats.map((_, i) => `<i data-cati="${i}" class="${i === side.idx ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>
     ${campeaoCard(c.id, "champ-side")}<div class="as-scroll"><div class="as-gs">${gruposDaCat(D2, c.id).map(grupoMini).join("")}</div></div>`;
   }
   function aoVivo(el, o, tv) {
@@ -4062,7 +4425,7 @@ body.pubmode main{padding-top:14px}
     const sideOn = o.ui.avSide != null ? o.ui.avSide !== false : tv || modoTV() || innerWidth < 1e3 || innerWidth >= 1500;
     tv = tv || modoTV();
     el.innerHTML = `<div class="tv tvg av ${tv ? "is-tv" : ""} ${sideOn ? "" : "noside"}">
-    <header class="tv-h">${logoHtml("lg-tv")}<div class="tv-title">${esc4(D2.nome)}</div>
+    <header class="tv-h">${logoHtml("lg-tv")}<div class="tv-title">${esc5(D2.nome)}</div>
       ${campeoesTopo() || `<div class="tv-prog"><div class="tv-prog-t"><span>${f === t && t ? "Torneio encerrado" : "Ao vivo"}</span><span>${f}/${t} jogos</span></div><div class="bar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>`}
       <div class="tv-clock" id="tv-clock"></div><button class="btn sm av-tg ${sideOn ? "on" : ""}" id="av-side">${sideOn ? "Ocultar grupos \u25B8" : "\u25C2 Mostrar grupos"}</button>${emTV ? "" : modoTV() ? '<button class="btn sm av-fs" id="av-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="av-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}</header>
     <section class="card-tv av-left"><div class="av-dias">${g.dias.length > 1 ? g.dias.map((d) => `<a href="javascript:void 0" data-avdia="${d}" class="${d === g.dia ? "on" : ""}"><small>${semanaDe(d)}</small>${ddmm(d)}</a>`).join("") : g.dia ? `<span class="on"><small>${semanaDe(g.dia)}</small>${ddmm(g.dia)}</span>` : ""}</div>
@@ -4208,7 +4571,7 @@ body.pubmode main{padding-top:14px}
   }
 
   // build/deploy-src/js/grupos/eventos.js
-  var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc6 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var clone2 = (o) => JSON.parse(JSON.stringify(o));
   var reg = null;
   var regPronto = null;
@@ -4277,7 +4640,7 @@ body.pubmode main{padding-top:14px}
         const ka = a.datas?.[0] ? diaKey(a.datas[0]) : String(a.criado || ""), kb = b.datas?.[0] ? diaKey(b.datas[0]) : String(b.criado || "");
         return ka < kb ? 1 : -1;
       });
-      const opts = evs.map(([id, e]) => `<option value="${id}">${esc5(e.nome)}</option>`).join("");
+      const opts = evs.map(([id, e]) => `<option value="${id}">${esc6(e.nome)}</option>`).join("");
       $app3.innerHTML = `<div class="hub">
       <div class="row"><h1 style="margin:0">Torneio de Grupos \xB7 Eventos</h1><span class="spacer"></span>
         ${authed3 ? `<button class="btn primary" data-ev="novo">+ Novo evento</button><button class="btn" data-ev="sair">Sair</button>` : `<button class="btn" data-ev="login">\u{1F512} Entrar como admin</button>`}</div>
@@ -4291,8 +4654,8 @@ body.pubmode main{padding-top:14px}
         <div class="row" style="margin-top:10px"><button class="btn primary" data-ev="criar">Criar evento</button><button class="btn" data-ev="cancelar">Cancelar</button></div></div>` : ""}
       <div class="hub-grid">${evs.map(([id, e]) => `
         <div class="card hub-card">
-          <h2>${esc5(e.nome)}</h2>
-          <p class="muted small">${(e.datas || []).map((d) => `${semana(d)} ${esc5(d.slice(0, 5))}`).join(" \xB7 ") || "sem datas"}</p>
+          <h2>${esc6(e.nome)}</h2>
+          <p class="muted small">${(e.datas || []).map((d) => `${semana(d)} ${esc6(d.slice(0, 5))}`).join(" \xB7 ") || "sem datas"}</p>
           <div class="row"><a class="btn primary" href="#/grupos/${id}/jogos">Ver jogos</a><a class="btn" href="#/grupos/${id}/chaveamento">Chaveamento</a><a class="btn" href="#/grupos/${id}/tv" target="_blank">\u{1F4FA} Ao vivo (TV) \u2197</a><span class="spacer"></span><a class="btn" href="#/grupos/${id}/admin">\u{1F512} Admin</a>
           ${authed3 ? `<button class="btn sm danger" data-ev="excluir" data-id="${id}" title="Excluir evento">Excluir</button>` : ""}</div>
         </div>`).join("") || '<div class="card">Nenhum evento cadastrado ainda.</div>'}</div></div>`;
@@ -4401,7 +4764,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
   var missingDoc2 = false;
   var pendingRender2 = false;
   var typing2 = false;
-  var esc6 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc7 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var ui2 = (() => {
     try {
       return JSON.parse(localStorage.getItem("grupos:ui") || "{}");
@@ -4447,7 +4810,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     if (!x) return "";
     return [x.j1, x.j2].filter(Boolean).join(sep) || "Dupla sem nome";
   }
-  var duplaHTML = (id, label) => id ? `<div class="dn2">${esc6(D3.duplas[id]?.j1 || "")}</div><div class="dn2">${esc6(D3.duplas[id]?.j2 || "")}</div>${label ? `<div class="lbl-src">${esc6(label)}</div>` : ""}` : `<div class="muted">${esc6(label || "A definir")}</div>`;
+  var duplaHTML = (id, label) => id ? `<div class="dn2">${esc7(D3.duplas[id]?.j1 || "")}</div><div class="dn2">${esc7(D3.duplas[id]?.j2 || "")}</div>${label ? `<div class="lbl-src">${esc7(label)}</div>` : ""}` : `<div class="muted">${esc7(label || "A definir")}</div>`;
   function faseLabel(d, id) {
     const j = d.jogos[id];
     return j.fase === "grupo" ? `Grupo ${d.grupos[j.grupo]?.nome || "?"}` : `${nomeFase(d, id)} \xB7 J${j.num}`;
@@ -4586,10 +4949,10 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     const nVagas = vagas(D3).length;
     const empates = Object.values(D3.grupos).flatMap((g) => empatesPendentes(D3, g).map(() => g.nome));
     const avisoEmp = empates.length ? `<div class="card warn row"><span>\u{1F3B2} <b>Empate para sorteio</b> no${empates.length > 1 ? "s grupos" : " Grupo"} ${[...new Set(empates)].join(", ")}.</span><span class="spacer"></span><a class="btn primary sm" href="${BASE2}/admin/chave">Fazer o sorteio</a></div>` : "";
-    $app2.innerHTML = `${local}${avisoEmp}${campeoesHtml(D3)}${guia(tab)}<div class="ev-mini"><b>${esc6(D3.nome)}</b><span class="muted small">${(D3.datas || []).map((x) => `${semana2(x)} ${curto(x)}`).join(" \xB7 ") || "sem datas"}</span></div>
+    $app2.innerHTML = `${local}${avisoEmp}${campeoesHtml(D3)}${guia(tab)}<div class="ev-mini"><b>${esc7(D3.nome)}</b><span class="muted small">${(D3.datas || []).map((x) => `${semana2(x)} ${curto(x)}`).join(" \xB7 ") || "sem datas"}</span></div>
   <div class="tabs">${ADMIN_TABS2.map(([k, l]) => `<a href="${BASE2}/admin/${k}" class="${k === tab ? "on" : ""}">${l}${k === "grade" && (n || semVaga && Object.keys(D3.jogos).length) ? ` <span class="badge" style="background:var(--bad-bg);color:var(--red)">${n + semVaga}</span>` : ""}${k === "quadras" && !nVagas ? ' <span class="badge" style="background:var(--warn-bg);color:var(--amber)">!</span>' : ""}</a>`).join("")}</div><div id="tab"></div>`;
     $app2.insertAdjacentHTML("beforeend", modalSorteio());
-    ({ placares: tabPlacares2, grade: tabGrade2, quadras: tabQuadras, chave: tabChave, duplas: tabDuplas, categorias: tabCategorias2, evento: tabEvento, config: tabEvento }[tab] || tabPlacares2)(document.getElementById("tab"));
+    ({ placares: tabPlacares2, grade: tabGrade2, quadras: tabQuadras, chave: tabChave, duplas: tabDuplas2, categorias: tabCategorias2, evento: tabEvento, config: tabEvento }[tab] || tabPlacares2)(document.getElementById("tab"));
   }
   function guia(tab) {
     const cats = D3.categorias, js = Object.values(D3.jogos), nVagas = vagas(D3).filter((v) => !v.bloqueada).length;
@@ -4608,7 +4971,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     const prox = passos.findIndex((p) => !p.ok);
     if (prox === -1 && ui2.guiaOculto) return "";
     return `<div class="guia">${passos.map((p, i) => `<a href="${BASE2}/admin/${p.tab}" class="gp ${p.ok ? "ok" : i === prox ? "next" : ""} ${p.tab === tab ? "cur" : ""}">
-    <span class="gn">${p.ok ? "\u2713" : i + 1}</span><span class="gt2"><b>${p.t}</b><small>${esc6(p.info)}</small></span></a>`).join('<span class="gsep">\u203A</span>')}
+    <span class="gn">${p.ok ? "\u2713" : i + 1}</span><span class="gt2"><b>${p.t}</b><small>${esc7(p.info)}</small></span></a>`).join('<span class="gsep">\u203A</span>')}
     ${prox >= 0 ? `<div class="gprox">Pr\xF3ximo passo: <a href="${BASE2}/admin/${passos[prox].tab}"><b>${passos[prox].t}</b></a></div>` : '<div class="gprox">Tudo pronto! Bom torneio \u{1F3BE}</div>'}</div>`;
   }
   function renderLogin2() {
@@ -4630,7 +4993,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
   function renderMissing2() {
     $app2.innerHTML = `<div class="card login"><h1>Evento n\xE3o encontrado</h1><p class="muted">Este evento n\xE3o existe ou foi exclu\xEDdo.</p><a class="btn primary" href="#/grupos">Ver eventos</a></div>`;
   }
-  var opt = (v, l, cur) => `<option value="${esc6(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc6(l)}</option>`;
+  var opt = (v, l, cur) => `<option value="${esc7(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc7(l)}</option>`;
   var catSelect = (key) => {
     if (!D3.categorias.some((c) => c.id === ui2[key])) ui2[key] = D3.categorias[0]?.id;
     if (!multiCat()) return "";
@@ -4672,7 +5035,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     }
     html += `<div class="tbl-wrap">${order.map((k) => {
       const g = groups[k], j = D3.jogos[g.id];
-      const head = modo === "fase" ? `${multiCat() ? esc6(catNome2(j.cat)) + " \xB7 " : ""}${j.fase === "grupo" ? "Grupo " + esc6(D3.grupos[j.grupo]?.nome) : esc6(nomeFase(D3, g.id))}` : modo === "quadra" ? esc6(quadraLbl2(j)) : "\u{1F552} " + (j.dia ? `${semana2(j.dia)} ${esc6(slotLbl2(j))}` : "Sem hor\xE1rio definido");
+      const head = modo === "fase" ? `${multiCat() ? esc7(catNome2(j.cat)) + " \xB7 " : ""}${j.fase === "grupo" ? "Grupo " + esc7(D3.grupos[j.grupo]?.nome) : esc7(nomeFase(D3, g.id))}` : modo === "quadra" ? esc7(quadraLbl2(j)) : "\u{1F552} " + (j.dia ? `${semana2(j.dia)} ${esc7(slotLbl2(j))}` : "Sem hor\xE1rio definido");
       return `<div class="slot-h">${head}</div>${g.items.map((id) => jogoRow2(id, modo)).join("")}`;
     }).join("") || '<p class="muted" style="padding:14px">Nenhum jogo neste filtro.</p>'}</div>`;
     el.innerHTML = html;
@@ -4690,7 +5053,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     const j = D3.jogos[id], f = fmt(fmtJogo(D3, j)), p = duplasJogo(D3, j), w = vencedorJogo(D3, j);
     const meta = [modo !== "horario" && slotLbl2(j), modo !== "quadra" && quadraLbl2(j), multiCat() && catNome2(j.cat), modo !== "fase" && faseLabel(D3, id)].filter(Boolean).join(" \xB7 ");
     return `<div class="gjogo st-${j.status}">
-    <div class="meta">${esc6(meta)}</div>
+    <div class="meta">${esc7(meta)}</div>
     <div class="gd ${w === "a" ? "win" : ""} ${j.wo === "a" ? "wo" : ""}">${duplaHTML(p.a, p.la)}</div>
     ${setInputs(id, j, f, p)}
     <div class="gd r ${w === "b" ? "win" : ""} ${j.wo === "b" ? "wo" : ""}">${duplaHTML(p.b, p.lb)}</div>
@@ -4734,29 +5097,29 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     })()}${(D3.pausas || []).length ? `<span class="muted small">${D3.pausas.length} pausa(s) na grade</span>` : ""}</div>
   </div>
   ${ui2.seqOpen ? painelSequencias() : ""}
-  ${bad.size ? `<div class="card warn small"><b>${bad.size} problema(s):</b><br>${[...bad].slice(0, 12).map(([id, m]) => `${esc6(slotLbl2(D3.jogos[id]))} \xB7 ${esc6(quadraLbl2(D3.jogos[id]))} \u2014 ${esc6(labels[id])}: <b>${esc6(m)}</b>`).join("<br>")}${bad.size > 12 ? "<br>\u2026" : ""}</div>` : ""}
-  <div class="row" style="margin:6px 0 10px"><div class="daytabs" style="margin:0">${dias.map((x) => `<button class="btn ${x === dia && ui2.gq !== "__sem" ? "primary" : ""}" data-act="gdia" data-dia="${esc6(x)}">${semana2(x)} ${curto(x)}</button>`).join("")}</div><span class="spacer"></span>
+  ${bad.size ? `<div class="card warn small"><b>${bad.size} problema(s):</b><br>${[...bad].slice(0, 12).map(([id, m]) => `${esc7(slotLbl2(D3.jogos[id]))} \xB7 ${esc7(quadraLbl2(D3.jogos[id]))} \u2014 ${esc7(labels[id])}: <b>${esc7(m)}</b>`).join("<br>")}${bad.size > 12 ? "<br>\u2026" : ""}</div>` : ""}
+  <div class="row" style="margin:6px 0 10px"><div class="daytabs" style="margin:0">${dias.map((x) => `<button class="btn ${x === dia && ui2.gq !== "__sem" ? "primary" : ""}" data-act="gdia" data-dia="${esc7(x)}">${semana2(x)} ${curto(x)}</button>`).join("")}</div><span class="spacer"></span>
     <div class="seg"><button class="btn sm ${view === "quadra" ? "primary" : ""}" data-act="gview" data-v="quadra">Por quadra</button><button class="btn sm ${view === "lado" ? "primary" : ""}" data-act="gview" data-v="lado">Quadras lado a lado</button></div></div>`;
     const mov = ui2.movO && D3.jogos[ui2.movO] ? ui2.movO : null;
     const btnMover = (id) => `<button class="btn sm ${mov === id ? "primary" : ""}" data-act="mov" data-id="${id}" title="${mov ? "Escolher como destino" : "Mover este jogo"}">\u21C4</button>`;
     if (view === "quadra") {
       if (!quadrasDia.some((q2) => q2.id === ui2.gq) && ui2.gq !== "__sem") ui2.gq = quadrasDia[0]?.id;
       const q = ui2.gq;
-      html += `<div class="qtabs">${quadrasDia.map((x) => `<button class="${x.id === q ? "on" : ""}" data-act="gq" data-q="${x.id}">${esc6(x.nome)}</button>`).join("")}<button class="sem ${q === "__sem" ? "on" : ""}" data-act="gq" data-q="__sem">\u{1F551} Sem hor\xE1rio definido (${semGrade.length})</button></div>`;
+      html += `<div class="qtabs">${quadrasDia.map((x) => `<button class="${x.id === q ? "on" : ""}" data-act="gq" data-q="${x.id}">${esc7(x.nome)}</button>`).join("")}<button class="sem ${q === "__sem" ? "on" : ""}" data-act="gq" data-q="__sem">\u{1F551} Sem hor\xE1rio definido (${semGrade.length})</button></div>`;
       const linha = (id, v) => {
         const j = id && D3.jogos[id];
         if (!j) {
-          if (v.bloqueada) return `<tr class="blk"><td class="hr">${v.hora}</td><td colspan="5" class="muted">\u{1F6AB} Hor\xE1rio bloqueado</td><td class="acts"><button class="btn sm" data-act="desbloquear" data-k="${esc6(v.key)}">Liberar</button></td></tr>`;
-          return `<tr class="vaga ${ui2.movD?.vaga === v.key ? "dest" : ""}"><td class="hr">${v.hora}</td><td colspan="5" class="muted">\u2014 livre \u2014</td><td class="acts">${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${esc6(v.key)}">\u21C4 Para c\xE1</button>` : ""}<button class="btn sm" data-act="bloquear" data-k="${esc6(v.key)}" title="Bloquear este hor\xE1rio">\u{1F6AB}</button></td></tr>`;
+          if (v.bloqueada) return `<tr class="blk"><td class="hr">${v.hora}</td><td colspan="5" class="muted">\u{1F6AB} Hor\xE1rio bloqueado</td><td class="acts"><button class="btn sm" data-act="desbloquear" data-k="${esc7(v.key)}">Liberar</button></td></tr>`;
+          return `<tr class="vaga ${ui2.movD?.vaga === v.key ? "dest" : ""}"><td class="hr">${v.hora}</td><td colspan="5" class="muted">\u2014 livre \u2014</td><td class="acts">${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${esc7(v.key)}">\u21C4 Para c\xE1</button>` : ""}<button class="btn sm" data-act="bloquear" data-k="${esc7(v.key)}" title="Bloquear este hor\xE1rio">\u{1F6AB}</button></td></tr>`;
         }
         const p = duplasJogo(D3, j), w = vencedorJogo(D3, j);
         const placar = j.wo ? "W.O." : (j.sets || []).filter((x) => x && (x.a != null || x.b != null)).map((x) => `${x.a ?? ""} x ${x.b ?? ""}`).join(" \xB7 ");
         return `<tr class="${mov === id ? "orig" : ""} ${ui2.movD?.jogo === id ? "dest" : ""} ${bad.has(id) ? "tbad" : ""}"><td class="hr">${v ? v.hora : "\u2014"}</td>
-        <td class="fs"><b>${esc6(j.fase === "grupo" ? "Grupos" : nomeFase(D3, id))}</b><div class="small muted">${esc6((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + (j.fase === "grupo" ? "Grupo " + (D3.grupos[j.grupo]?.nome || "") : "Jogo " + j.num))}</div></td>
-        <td class="d1 ${w === "a" ? "win" : ""}">${p.a ? esc6(nomeDupla(D3, p.a)) : `<i class="muted">${esc6(p.la)}</i>`}</td>
-        <td class="res">${esc6(placar) || '<span class="muted">x</span>'}</td>
-        <td class="d2 ${w === "b" ? "win" : ""}">${p.b ? esc6(nomeDupla(D3, p.b)) : `<i class="muted">${esc6(p.lb)}</i>`}</td>
-        <td>${badge2(j.status)}${bad.has(id) ? `<div class="small" style="color:var(--red)">${esc6(bad.get(id))}</div>` : ""}</td>
+        <td class="fs"><b>${esc7(j.fase === "grupo" ? "Grupos" : nomeFase(D3, id))}</b><div class="small muted">${esc7((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + (j.fase === "grupo" ? "Grupo " + (D3.grupos[j.grupo]?.nome || "") : "Jogo " + j.num))}</div></td>
+        <td class="d1 ${w === "a" ? "win" : ""}">${p.a ? esc7(nomeDupla(D3, p.a)) : `<i class="muted">${esc7(p.la)}</i>`}</td>
+        <td class="res">${esc7(placar) || '<span class="muted">x</span>'}</td>
+        <td class="d2 ${w === "b" ? "win" : ""}">${p.b ? esc7(nomeDupla(D3, p.b)) : `<i class="muted">${esc7(p.lb)}</i>`}</td>
+        <td>${badge2(j.status)}${bad.has(id) ? `<div class="small" style="color:var(--red)">${esc7(bad.get(id))}</div>` : ""}</td>
         <td class="acts">${btnMover(id)}${j.dia ? `<button class="btn sm" data-act="sem-horario" data-id="${id}" title="Enviar para Sem hor\xE1rio definido">\u{1F551}</button>` : ""}</td></tr>`;
       };
       if (q === "__sem") html += `<div class="tbl-wrap"><table class="gq"><thead><tr><th>Hor\xE1rio</th><th>Fase / jogo</th><th>Dupla 1</th><th>Resultado</th><th>Dupla 2</th><th></th><th>A\xE7\xF5es</th></tr></thead><tbody>${semGrade.map(([id]) => linha(id, null)).join("") || '<tr><td colspan="7" class="muted">Todos os jogos est\xE3o na grade.</td></tr>'}</tbody></table></div>`;
@@ -4766,28 +5129,28 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
       }).join("")}</tbody></table></div>`;
     } else {
       const horas = [...new Set(vd.map((v) => v.hora))].sort(), vmap = new Map(vd.map((v) => [v.hora + "|" + v.quadra, v]));
-      html += `<div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${quadrasDia.map((q) => `<th>${esc6(q.nome)}</th>`).join("")}</tr></thead>
+      html += `<div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${quadrasDia.map((q) => `<th>${esc7(q.nome)}</th>`).join("")}</tr></thead>
     <tbody>${horas.map((h) => `<tr><td><b>${h}</b></td>${quadrasDia.map((q) => {
         const v = vmap.get(h + "|" + q.id);
         if (!v) return `<td class="na">\u2014</td>`;
         const ids = cell[v.key] || [], cur = ids[0] || "", j = cur && D3.jogos[cur];
         if (!j) {
-          if (v.bloqueada) return `<td class="blk"><div class="row" style="justify-content:space-between"><span>\u{1F6AB} Bloqueado</span><button class="btn sm" data-act="desbloquear" data-k="${esc6(v.key)}">Liberar</button></div></td>`;
-          return `<td class="${ui2.movD?.vaga === v.key ? "dest" : ""}"><div class="row" style="justify-content:space-between"><span class="muted small">livre</span><span>${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${esc6(v.key)}">\u21C4 Para c\xE1</button>` : ""}<button class="btn sm" data-act="bloquear" data-k="${esc6(v.key)}" title="Bloquear">\u{1F6AB}</button></span></div></td>`;
+          if (v.bloqueada) return `<td class="blk"><div class="row" style="justify-content:space-between"><span>\u{1F6AB} Bloqueado</span><button class="btn sm" data-act="desbloquear" data-k="${esc7(v.key)}">Liberar</button></div></td>`;
+          return `<td class="${ui2.movD?.vaga === v.key ? "dest" : ""}"><div class="row" style="justify-content:space-between"><span class="muted small">livre</span><span>${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${esc7(v.key)}">\u21C4 Para c\xE1</button>` : ""}<button class="btn sm" data-act="bloquear" data-k="${esc7(v.key)}" title="Bloquear">\u{1F6AB}</button></span></div></td>`;
         }
         const p = duplasJogo(D3, j), pz = pausasDaVaga(v);
-        return `<td class="${mov === cur ? "orig" : ""} ${ui2.movD?.jogo === cur ? "dest" : ""} ${bad.has(cur) ? "tbad" : ""}">${pz.map((x) => `<div class="pausa-tag">\u23F8 Pausa ${x.min} min <button class="btn sm danger" data-act="pausa-del" data-id="${x.id}" title="Remover pausa">\u2715</button></div>`).join("")}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">${esc6((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + faseLabel(D3, cur))}</span><span style="white-space:nowrap">${btnMover(cur)}<button class="btn sm" data-act="sem-horario" data-id="${cur}" title="Sem hor\xE1rio">\u{1F551}</button></span></div>
-        <div class="cell-duplas"><div class="cd">${esc6(p.a ? nomeDupla(D3, p.a) : p.la)}</div><div class="cd">${esc6(p.b ? nomeDupla(D3, p.b) : p.lb)}</div></div>${bad.has(cur) ? `<div class="small" style="color:var(--red)">${esc6(bad.get(cur))}</div>` : ""}${ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc6(labels[x])}</div>`).join("")}</td>`;
+        return `<td class="${mov === cur ? "orig" : ""} ${ui2.movD?.jogo === cur ? "dest" : ""} ${bad.has(cur) ? "tbad" : ""}">${pz.map((x) => `<div class="pausa-tag">\u23F8 Pausa ${x.min} min <button class="btn sm danger" data-act="pausa-del" data-id="${x.id}" title="Remover pausa">\u2715</button></div>`).join("")}<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">${esc7((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + faseLabel(D3, cur))}</span><span style="white-space:nowrap">${btnMover(cur)}<button class="btn sm" data-act="sem-horario" data-id="${cur}" title="Sem hor\xE1rio">\u{1F551}</button></span></div>
+        <div class="cell-duplas"><div class="cd">${esc7(p.a ? nomeDupla(D3, p.a) : p.la)}</div><div class="cd">${esc7(p.b ? nomeDupla(D3, p.b) : p.lb)}</div></div>${bad.has(cur) ? `<div class="small" style="color:var(--red)">${esc7(bad.get(cur))}</div>` : ""}${ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc7(labels[x])}</div>`).join("")}</td>`;
       }).join("")}</tr>`).join("")}</tbody></table></div>
-    <h2>Sem hor\xE1rio definido (${semGrade.length})</h2>${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span>${esc6(labels[id])}</span>${btnMover(id)}</div>`).join("")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}`;
+    <h2>Sem hor\xE1rio definido (${semGrade.length})</h2>${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span>${esc7(labels[id])}</span>${btnMover(id)}</div>`).join("")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}`;
     }
     if (mov) {
       const info = (id) => {
         const j = D3.jogos[id], p = duplasJogo(D3, j);
-        return `<div class="mv-box">${esc6(p.a ? nomeDupla(D3, p.a) : p.la)}<br>${esc6(p.b ? nomeDupla(D3, p.b) : p.lb)}</div><div class="small">${esc6((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + faseLabel(D3, id))} \xB7 ${j.dia ? `${semana2(j.dia)} ${esc6(curto(j.dia))} ${esc6(j.hora)} \xB7 ${esc6(quadraLbl2(j))}` : "Sem hor\xE1rio definido"}</div>`;
+        return `<div class="mv-box">${esc7(p.a ? nomeDupla(D3, p.a) : p.la)}<br>${esc7(p.b ? nomeDupla(D3, p.b) : p.lb)}</div><div class="small">${esc7((multiCat() ? catNome2(j.cat) + " \xB7 " : "") + faseLabel(D3, id))} \xB7 ${j.dia ? `${semana2(j.dia)} ${esc7(curto(j.dia))} ${esc7(j.hora)} \xB7 ${esc7(quadraLbl2(j))}` : "Sem hor\xE1rio definido"}</div>`;
       };
       const dv = ui2.movD?.vaga ? parseVaga(ui2.movD.vaga) : null;
-      const destino = ui2.movD?.jogo && D3.jogos[ui2.movD.jogo] ? info(ui2.movD.jogo) : dv ? `<div class="mv-box">Hor\xE1rio livre</div><div class="small">${semana2(dv.dia)} ${esc6(curto(dv.dia))} ${esc6(dv.hora)} \xB7 ${esc6(quadraNome(dv.quadra))}</div>` : '<div class="mv-box muted">Clique em \u21C4 em outro jogo ou em "\u21C4 Para c\xE1" num hor\xE1rio livre</div>';
+      const destino = ui2.movD?.jogo && D3.jogos[ui2.movD.jogo] ? info(ui2.movD.jogo) : dv ? `<div class="mv-box">Hor\xE1rio livre</div><div class="small">${semana2(dv.dia)} ${esc7(curto(dv.dia))} ${esc7(dv.hora)} \xB7 ${esc7(quadraNome(dv.quadra))}</div>` : '<div class="mv-box muted">Clique em \u21C4 em outro jogo ou em "\u21C4 Para c\xE1" num hor\xE1rio livre</div>';
       html += `<div class="mover"><div class="mv-col"><div class="mv-t">HOR\xC1RIO DE ORIGEM</div>${info(mov)}</div><div class="mv-mid">\u279C</div><div class="mv-col"><div class="mv-t">HOR\xC1RIO DE DESTINO</div>${destino}</div>
       <div class="mv-acts"><button class="btn primary" data-act="mov-ok" ${ui2.movD ? "" : "disabled"}>\u2713 Confirmar mudan\xE7a</button><button class="btn" data-act="mov-limpar">\u2715 Limpar sele\xE7\xE3o</button></div></div>`;
     }
@@ -4811,10 +5174,10 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
     ${ids.length ? `<button class="btn sm primary" data-act="pausa-todos">\u23F8 Adicionar pausa em todos (${ids.length})</button>` : ""}</div>
     ${ids.length ? `<table class="seqt"><tbody>${ids.map((id) => {
       const j = D3.jogos[id];
-      return `<tr><td style="width:280px"><b>${esc6(j.hora)} \xB7 ${esc6(nomeJ(id))}</b><div class="small muted">${esc6(quadraNome(j.quadra))}</div></td>
+      return `<tr><td style="width:280px"><b>${esc7(j.hora)} \xB7 ${esc7(nomeJ(id))}</b><div class="small muted">${esc7(quadraNome(j.quadra))}</div></td>
         <td class="small">${porJogo[id].map((it) => {
         const o = D3.jogos[it.de];
-        return `<div><b>${esc6(it.quem)}</b> <span class="muted">sai do jogo das ${esc6(o.hora)} (${esc6(nomeJ(it.de))})</span></div>`;
+        return `<div><b>${esc7(it.quem)}</b> <span class="muted">sai do jogo das ${esc7(o.hora)} (${esc7(nomeJ(it.de))})</span></div>`;
       }).join("")}</td>
         <td class="acts"><button class="btn sm" data-act="pausa-jogo" data-id="${id}">\u23F8 Adicionar pausa</button></td></tr>`;
     }).join("")}</tbody></table>` : `<p class="small" style="margin:8px 0 0">\u2705 Nenhum jogo em sequ\xEAncia nas eliminat\xF3rias.</p>`}
@@ -4822,7 +5185,7 @@ Digite EXCLUIR para confirmar`, "EXCLUIR")) return;
   }
   var pausasDaVaga = (v) => (D3.pausas || []).filter((p) => p.dia === v.dia && (p.quadra === v.quadra || p.quadra === "*") && p.de === v.base);
   function linhaPausa(p, v, colspan) {
-    return `<tr class="pausa-row"><td class="hr small">${esc6(addMin2(v.hora, -p.min))}</td><td colspan="${colspan}"><b>\u23F8 Pausa</b> <select data-pausa-min="${p.id}">${[10, 15, 20, 25, 30, 40, 50, 60, 90].map((m) => opt(m, m + " min", p.min)).join("")}</select> <span class="muted small">${p.auto ? "ajuste autom\xE1tico: aguarda o jogo anterior terminar" : p.jogo && D3.jogos[p.jogo] ? "descanso antes de " + esc6(faseLabel(D3, p.jogo)) : "descanso"}</span></td><td class="acts"><button class="btn sm danger" data-act="pausa-del" data-id="${p.id}" title="Remover pausa">\u2715</button></td></tr>`;
+    return `<tr class="pausa-row"><td class="hr small">${esc7(addMin2(v.hora, -p.min))}</td><td colspan="${colspan}"><b>\u23F8 Pausa</b> <select data-pausa-min="${p.id}">${[10, 15, 20, 25, 30, 40, 50, 60, 90].map((m) => opt(m, m + " min", p.min)).join("")}</select> <span class="muted small">${p.auto ? "ajuste autom\xE1tico: aguarda o jogo anterior terminar" : p.jogo && D3.jogos[p.jogo] ? "descanso antes de " + esc7(faseLabel(D3, p.jogo)) : "descanso"}</span></td><td class="acts"><button class="btn sm danger" data-act="pausa-del" data-id="${p.id}" title="Remover pausa">\u2715</button></td></tr>`;
   }
   function aplicarPausas(base, novas) {
     const d2 = JSON.parse(JSON.stringify(base));
@@ -4906,26 +5269,26 @@ Deseja alterar os jogos mesmo assim?`)) return false;
     const sel = ui2.qsel || D3.quadras.map((q) => q.id);
     el.innerHTML = `
   <div class="card"><h3 style="margin-top:0">Quadras do clube</h3>
-    <div class="row">${D3.quadras.map((q) => `<div class="row qchip" style="flex-wrap:nowrap;gap:4px"><input type="text" value="${esc6(q.nome)}" data-quadra-nome="${q.id}" style="width:180px"><button class="btn sm danger" data-act="del-quadra" data-q="${q.id}" title="Remover quadra">\u2715</button></div>`).join("")}
+    <div class="row">${D3.quadras.map((q) => `<div class="row qchip" style="flex-wrap:nowrap;gap:4px"><input type="text" value="${esc7(q.nome)}" data-quadra-nome="${q.id}" style="width:180px"><button class="btn sm danger" data-act="del-quadra" data-q="${q.id}" title="Remover quadra">\u2715</button></div>`).join("")}
     <button class="btn sm" data-act="add-quadra">+ Quadra</button></div>
     <p class="muted small" style="margin:8px 0 0">Cada quadra s\xF3 entra no torneio nos dias/hor\xE1rios em que tiver um per\xEDodo cadastrado abaixo.</p></div>
   ${!dias.length ? `<div class="card warn">Cadastre primeiro as datas do torneio em <a href="${BASE2}/admin/evento">Evento</a>.</div>` : `
   <div class="card"><h3 style="margin-top:0">Adicionar per\xEDodo</h3>
     <div class="row">
       <label class="small muted">Dia <select id="p-dia">${dias.map((x) => opt(x, `${semana2(x)} ${x}`, ui2.pdia || dias[0])).join("")}</select></label>
-      <label class="small muted">Hora inicial <input type="text" id="p-ini" value="${esc6(ui2.pini || "08:00")}" style="width:64px"></label>
-      <label class="small muted">Hora final <input type="text" id="p-fim" value="${esc6(ui2.pfim || "22:00")}" style="width:64px"></label>
+      <label class="small muted">Hora inicial <input type="text" id="p-ini" value="${esc7(ui2.pini || "08:00")}" style="width:64px"></label>
+      <label class="small muted">Hora final <input type="text" id="p-fim" value="${esc7(ui2.pfim || "22:00")}" style="width:64px"></label>
       <label class="small muted">Intervalo <input type="number" id="p-int" value="${ui2.pint || 45}" style="width:64px"> min</label>
     </div>
-    <div class="row" style="margin-top:8px"><span class="small muted">Quadras:</span>${D3.quadras.map((q) => `<label class="small"><input type="checkbox" class="p-q" value="${q.id}" ${sel.includes(q.id) ? "checked" : ""}> ${esc6(q.nome)}</label>`).join("")}
+    <div class="row" style="margin-top:8px"><span class="small muted">Quadras:</span>${D3.quadras.map((q) => `<label class="small"><input type="checkbox" class="p-q" value="${q.id}" ${sel.includes(q.id) ? "checked" : ""}> ${esc7(q.nome)}</label>`).join("")}
       <span class="spacer"></span><button class="btn primary" data-act="add-periodo">Adicionar</button></div>
     <p class="muted small" style="margin:8px 0 0">Hora final = \xFAltimo hor\xE1rio em que um jogo pode come\xE7ar. Ex.: 18:15 \xE0s 21:45 a cada 45 min \u2192 18:15, 19:00, 19:45, 20:30, 21:15.</p></div>
   ${dias.map((dia) => {
       const ps = (porDia[dia] || []).sort((a, b) => (qi[a.quadra] ?? 99) - (qi[b.quadra] ?? 99) || (a.ini < b.ini ? -1 : 1));
       const tot = ps.reduce((s, p) => s + nVagas(p), 0);
-      return `<div class="card"><div class="row"><h3 style="margin:0">${semana2(dia)} ${esc6(dia)}</h3><span class="muted small">${ps.length} per\xEDodo(s) \xB7 ${tot} vagas de jogo</span><span class="spacer"></span>${ps.length ? `<button class="btn sm danger" data-act="del-periodos-dia" data-dia="${esc6(dia)}">Remover todos do dia</button>` : ""}</div>
+      return `<div class="card"><div class="row"><h3 style="margin:0">${semana2(dia)} ${esc7(dia)}</h3><span class="muted small">${ps.length} per\xEDodo(s) \xB7 ${tot} vagas de jogo</span><span class="spacer"></span>${ps.length ? `<button class="btn sm danger" data-act="del-periodos-dia" data-dia="${esc7(dia)}">Remover todos do dia</button>` : ""}</div>
     ${ps.length ? `<table style="margin-top:8px"><thead><tr><th>Quadra</th><th>Hora inicial</th><th>Hora final</th><th>Intervalo (min)</th><th>Vagas</th><th></th></tr></thead><tbody>
-    ${ps.map((p) => `<tr><td>${esc6(quadraNome(p.quadra))}</td><td><input type="text" value="${esc6(p.ini)}" data-per="${p.id}" data-k="ini" style="width:64px"></td><td><input type="text" value="${esc6(p.fim)}" data-per="${p.id}" data-k="fim" style="width:64px"></td><td><input type="number" value="${p.int}" data-per="${p.id}" data-k="int" style="width:64px"></td><td class="num">${nVagas(p)}</td><td><button class="btn sm danger" data-act="del-periodo" data-id="${p.id}">\u2715</button></td></tr>`).join("")}
+    ${ps.map((p) => `<tr><td>${esc7(quadraNome(p.quadra))}</td><td><input type="text" value="${esc7(p.ini)}" data-per="${p.id}" data-k="ini" style="width:64px"></td><td><input type="text" value="${esc7(p.fim)}" data-per="${p.id}" data-k="fim" style="width:64px"></td><td><input type="number" value="${p.int}" data-per="${p.id}" data-k="int" style="width:64px"></td><td class="num">${nVagas(p)}</td><td><button class="btn sm danger" data-act="del-periodo" data-id="${p.id}">\u2715</button></td></tr>`).join("")}
     </tbody></table>` : '<p class="muted small">Nenhum per\xEDodo neste dia.</p>'}</div>`;
     }).join("")}`}
   <p class="muted small">Ao mudar os per\xEDodos, jogos que ficarem fora dos hor\xE1rios aparecem como problema na Grade de jogos; use "Compactar" ou "Gerar grade autom\xE1tica" para reorganizar.</p>`;
@@ -4954,15 +5317,15 @@ Deseja alterar os jogos mesmo assim?`)) return false;
       const sem = duplas.filter(([id]) => !nos.has(id)).map(([id]) => id);
       const erros = validarChaveamento(D3, cat);
       const bate = linha && linha.grupos.length === grupos.length && linha.grupos.every((gg, i) => gg.length === grupos[i].duplas.length);
-      const card = (id, from) => `<div class="bcard ${ui2.selCard === id ? "sel" : ""}" draggable="true" data-card="${id}" data-from="${from}"><span class="rk">${rank[id] || ""}\xAA</span><span>${esc6(nomeDupla(D3, id))}</span></div>`;
+      const card = (id, from) => `<div class="bcard ${ui2.selCard === id ? "sel" : ""}" draggable="true" data-card="${id}" data-from="${from}"><span class="rk">${rank[id] || ""}\xAA</span><span>${esc7(nomeDupla(D3, id))}</span></div>`;
       el.innerHTML = `<div class="card"><div class="row">${sel}<b>Chaveamento \xB7 ${n} duplas</b><span class="muted small">${bate ? "formato da tabela oficial" : "formato alterado \u2014 o mata-mata ser\xE1 calculado pelo sistema"}</span><span class="spacer"></span>
       <button class="btn sm" data-act="add-grupo">+ Adicionar grupo</button><button class="btn sm" data-act="montar">Refazer pelo ranking</button>
       <button class="btn primary" data-act="gerar-jogos" ${erros.length ? "disabled" : ""}>Gerar jogos</button></div>
       <p class="muted small" style="margin:8px 0 0">Arraste as duplas entre os grupos. Soltar sobre outra dupla <b>troca as duas</b>; soltar no espa\xE7o vazio do grupo <b>move</b>. No celular: toque numa dupla e depois no destino. Depois de gerar os jogos o chaveamento fica travado.</p>
-      ${erros.length ? `<p class="small" style="color:var(--amber);margin:6px 0 0">Para gerar os jogos, resolva: ${erros.map(esc6).join(" \xB7 ")}</p>` : ""}</div>
+      ${erros.length ? `<p class="small" style="color:var(--amber);margin:6px 0 0">Para gerar os jogos, resolva: ${erros.map(esc7).join(" \xB7 ")}</p>` : ""}</div>
     <div class="board">
       ${sem.length || ui2.selCard ? `<div class="bcol sem" data-drop="__sem"><div class="bhead">Sem grupo <span class="muted">(${sem.length})</span></div>${sem.map((id) => card(id, "__sem")).join("")}<div class="bdrop">solte aqui</div></div>` : ""}
-      ${grupos.map((g) => `<div class="bcol ${g.duplas.length < 2 ? "bad" : ""}" data-drop="${g.id}"><div class="bhead">Grupo ${esc6(g.nome)} <span class="muted">(${g.duplas.length})</span><span class="spacer"></span><button class="btn sm danger" data-act="del-grupo" data-g="${g.id}" title="Remover grupo (as duplas ficam sem grupo)">\u2715</button></div>
+      ${grupos.map((g) => `<div class="bcol ${g.duplas.length < 2 ? "bad" : ""}" data-drop="${g.id}"><div class="bhead">Grupo ${esc7(g.nome)} <span class="muted">(${g.duplas.length})</span><span class="spacer"></span><button class="btn sm danger" data-act="del-grupo" data-g="${g.id}" title="Remover grupo (as duplas ficam sem grupo)">\u2715</button></div>
         ${g.duplas.map((id) => card(id, g.id)).join("")}<div class="bdrop">solte aqui</div></div>`).join("")}
     </div>`;
       return;
@@ -4978,11 +5341,11 @@ Deseja alterar os jogos mesmo assim?`)) return false;
     <div class="grid3">${grupos.map((g) => {
         const cl = classificacaoGrupo(D3, g), completo = grupoCompleto(D3, g.id);
         const acoes = (did) => `<select data-acao="${g.id}" data-d="${did}" class="sel-acao"><option value="">\u21C4 Trocar / mover\u2026</option>
-        <optgroup label="Trocar de lugar com">${grupos.filter((x) => x.id !== g.id).flatMap((x) => x.duplas.map((o) => `<option value="swap:${o}">Grupo ${esc6(x.nome)} \xB7 ${esc6(nomeDupla(D3, o))}</option>`)).join("")}</optgroup>
-        <optgroup label="Mover para (muda o tamanho dos grupos)">${grupos.filter((x) => x.id !== g.id).map((x) => `<option value="move:${x.id}">Grupo ${esc6(x.nome)} (${x.duplas.length} duplas)</option>`).join("")}</optgroup></select>`;
-        return `<div class="card gcard"><div class="row"><b class="gname">Grupo ${esc6(g.nome)}</b>${completo ? '<span class="badge b-finalizado">Encerrado</span>' : ""}</div>
+        <optgroup label="Trocar de lugar com">${grupos.filter((x) => x.id !== g.id).flatMap((x) => x.duplas.map((o) => `<option value="swap:${o}">Grupo ${esc7(x.nome)} \xB7 ${esc7(nomeDupla(D3, o))}</option>`)).join("")}</optgroup>
+        <optgroup label="Mover para (muda o tamanho dos grupos)">${grupos.filter((x) => x.id !== g.id).map((x) => `<option value="move:${x.id}">Grupo ${esc7(x.nome)} (${x.duplas.length} duplas)</option>`).join("")}</optgroup></select>`;
+        return `<div class="card gcard"><div class="row"><b class="gname">Grupo ${esc7(g.nome)}</b>${completo ? '<span class="badge b-finalizado">Encerrado</span>' : ""}</div>
       <table class="gt"><thead><tr><th>#</th><th>Dupla</th><th class="num">V</th><th class="num">S. sets</th><th class="num">S. games</th></tr></thead><tbody>
-      ${cl.map((r) => `<tr class="${r.empate ? "tie" : ""}"><td>${r.pos}\xBA${r.sorteio ? ' <span title="Definido por sorteio">\u{1F3B2}</span>' : ""}</td><td><div class="gdn">${esc6(nomeDupla(D3, r.id))}</div></td><td class="num">${r.v}</td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}
+      ${cl.map((r) => `<tr class="${r.empate ? "tie" : ""}"><td>${r.pos}\xBA${r.sorteio ? ' <span title="Definido por sorteio">\u{1F3B2}</span>' : ""}</td><td><div class="gdn">${esc7(nomeDupla(D3, r.id))}</div></td><td class="num">${r.v}</td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}
       </tbody></table>${painelSorteio(g, cl)}</div>`;
       }).join("")}</div>`;
       const mata = jogosCat.filter(([, j]) => j.fase === "mata").sort(([, a], [, b]) => a.num - b.num);
@@ -4991,7 +5354,7 @@ Deseja alterar os jogos mesmo assim?`)) return false;
         html += `<h2>Fase eliminat\xF3ria <span class="muted small">(${mata.length} jogos)</span></h2><div class="tbl-wrap"><table><thead><tr><th>Jogo</th><th>Fase</th><th>Lado 1</th><th></th><th>Lado 2</th><th>Status</th></tr></thead><tbody>
       ${mata.map(([id, j]) => {
           const A = ladoMata(D3, { ...j, a: null }, "a"), B = ladoMata(D3, { ...j, b: null }, "b");
-          return `<tr><td><b>J${j.num}</b></td><td>${esc6(nomeFase(D3, id))}</td><td>${ladoSel(id, "a", j.a, A)}</td><td class="muted">\xD7</td><td>${ladoSel(id, "b", j.b, B)}</td><td>${badge2(j.status)}</td></tr>`;
+          return `<tr><td><b>J${j.num}</b></td><td>${esc7(nomeFase(D3, id))}</td><td>${ladoSel(id, "a", j.a, A)}</td><td class="muted">\xD7</td><td>${ladoSel(id, "b", j.b, B)}</td><td>${badge2(j.status)}</td></tr>`;
         }).join("")}</tbody></table></div><p class="muted small">"Autom\xE1tico" segue a tabela (1\xBA/2\xBA de grupo ou vencedor de jogo). Escolha uma dupla s\xF3 para for\xE7ar uma mudan\xE7a.</p>`;
       }
     }
@@ -5001,9 +5364,9 @@ Deseja alterar os jogos mesmo assim?`)) return false;
   function modalSorteio() {
     if (ui2.sortRes) {
       const r = ui2.sortRes;
-      return `<div class="modal-bg"><div class="modal card"><h3>\u{1F3B2} Resultado do sorteio \xB7 Grupo ${esc6(r.g)}</h3>
-      <ol class="sort-res">${r.ordem.map((id, i) => `<li><b>${r.pos[i]}\xBA</b> ${esc6(nomeDupla(D3, id))}</li>`).join("")}</ol>
-      <p class="small muted">${esc6(nomeDupla(D3, r.ordem[0]))} venceu o sorteio. O chaveamento j\xE1 foi atualizado.</p>
+      return `<div class="modal-bg"><div class="modal card"><h3>\u{1F3B2} Resultado do sorteio \xB7 Grupo ${esc7(r.g)}</h3>
+      <ol class="sort-res">${r.ordem.map((id, i) => `<li><b>${r.pos[i]}\xBA</b> ${esc7(nomeDupla(D3, id))}</li>`).join("")}</ol>
+      <p class="small muted">${esc7(nomeDupla(D3, r.ordem[0]))} venceu o sorteio. O chaveamento j\xE1 foi atualizado.</p>
       <div class="row"><span class="spacer"></span><button class="btn primary" data-act="sort-ok">OK</button></div></div></div>`;
     }
     for (const g of Object.values(D3.grupos).sort((a, b) => a.nome.localeCompare(b.nome))) {
@@ -5011,10 +5374,10 @@ Deseja alterar os jogos mesmo assim?`)) return false;
       if (!pend.length) continue;
       const cl = classificacaoGrupo(D3, g), ids = new Set(pend.flatMap((e) => e.ids));
       const cat = D3.categorias.find((c) => c.id === g.cat);
-      return `<div class="modal-bg"><div class="modal card"><h3>\u{1F3B2} Empate no Grupo ${esc6(g.nome)}${D3.categorias.length > 1 && cat ? ` <span class="muted small">\xB7 ${esc6(cat.nome)}</span>` : ""}</h3>
+      return `<div class="modal-bg"><div class="modal card"><h3>\u{1F3B2} Empate no Grupo ${esc7(g.nome)}${D3.categorias.length > 1 && cat ? ` <span class="muted small">\xB7 ${esc7(cat.nome)}</span>` : ""}</h3>
       <p class="small">O grupo terminou e estas duplas ficaram iguais em vit\xF3rias, saldo de sets e saldo de games. Fa\xE7a o sorteio para definir quem avan\xE7a no chaveamento.</p>
       <table class="gt"><thead><tr><th>#</th><th>Dupla</th><th class="num">V</th><th class="num">SS</th><th class="num">SG</th></tr></thead><tbody>
-      ${cl.map((r) => `<tr class="${ids.has(r.id) ? "tie" : ""}"><td>${r.pos}\xBA</td><td>${esc6(nomeDupla(D3, r.id))}</td><td class="num">${r.v}</td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}</tbody></table>
+      ${cl.map((r) => `<tr class="${ids.has(r.id) ? "tie" : ""}"><td>${r.pos}\xBA</td><td>${esc7(nomeDupla(D3, r.id))}</td><td class="num">${r.v}</td><td class="num">${r.ss}</td><td class="num">${r.sg}</td></tr>`).join("")}</tbody></table>
       ${painelSorteio(g, cl, true)}
       <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn sm" data-act="sort-depois" data-ks="${pend.map((e) => blocoKey(e.ids)).join("|")}">Decidir depois</button></div></div></div>`;
     }
@@ -5031,27 +5394,27 @@ Deseja alterar os jogos mesmo assim?`)) return false;
         const ja = (ui2.sortSel || []).filter((id) => e.ids.includes(id)), resta = e.ids.filter((id) => !ja.includes(id));
         const pos = e.posicoes[ja.length];
         html += `<div class="sorteio manual"><b>\u270B Sorteio manual (${faixa})</b>
-        ${ja.length ? `<div class="small muted">${ja.map((id, i) => `${e.posicoes[i]}\xBA ${esc6(nomeDupla(D3, id))}`).join(" \xB7 ")}</div>` : ""}
+        ${ja.length ? `<div class="small muted">${ja.map((id, i) => `${e.posicoes[i]}\xBA ${esc7(nomeDupla(D3, id))}`).join(" \xB7 ")}</div>` : ""}
         <div class="small">${e.ids.length === 2 ? "Quem ganhou o sorteio?" : `Quem ficou em ${pos}\xBA no sorteio?`}</div>
-        <div class="row" style="gap:6px;margin-top:6px">${resta.map((id) => `<button class="btn sm primary" data-act="sort-pick" data-k="${k}" data-id="${id}">${esc6(nomeDupla(D3, id))}</button>`).join("")}<button class="btn sm" data-act="sort-cancel">Cancelar</button></div></div>`;
+        <div class="row" style="gap:6px;margin-top:6px">${resta.map((id) => `<button class="btn sm primary" data-act="sort-pick" data-k="${k}" data-id="${id}">${esc7(nomeDupla(D3, id))}</button>`).join("")}<button class="btn sm" data-act="sort-cancel">Cancelar</button></div></div>`;
       } else {
-        html += `<div class="sorteio"><b>\u26A0 Empate (${faixa})</b><div class="small">${nomes.map(esc6).join(" \xB7 ")} terminaram iguais em vit\xF3rias, saldo de sets e saldo de games. O desempate \xE9 por sorteio:</div>
+        html += `<div class="sorteio"><b>\u26A0 Empate (${faixa})</b><div class="small">${nomes.map(esc7).join(" \xB7 ")} terminaram iguais em vit\xF3rias, saldo de sets e saldo de games. O desempate \xE9 por sorteio:</div>
         <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm primary" data-act="sort-sistema" data-k="${k}" data-ids="${e.ids.join(",")}">\u{1F3B2} O sistema sorteia</button><button class="btn sm" data-act="sort-manual" data-k="${k}">\u270B Vamos sortear (manual)</button></div></div>`;
       }
     }
     if (!soPend) for (const [k, s] of feitos) {
-      html += `<div class="sorteio ok"><span>\u{1F3B2} Sorteio ${s.modo === "sistema" ? "feito pelo sistema" : "manual"}: ${s.ordem.map((id) => esc6(nomeDupla(D3, id))).join(" \u203A ")}</span><button class="btn sm" data-act="sort-refazer" data-g="${g.id}" data-k="${k}">Refazer</button></div>`;
+      html += `<div class="sorteio ok"><span>\u{1F3B2} Sorteio ${s.modo === "sistema" ? "feito pelo sistema" : "manual"}: ${s.ordem.map((id) => esc7(nomeDupla(D3, id))).join(" \u203A ")}</span><button class="btn sm" data-act="sort-refazer" data-g="${g.id}" data-k="${k}">Refazer</button></div>`;
     }
     return html;
   }
-  function tabDuplas(el) {
+  function tabDuplas2(el) {
     const sel = catSelect("cd");
     const cat = ui2.cd || D3.categorias[0]?.id;
     const duplas = duplasDaCat(cat), dias = diasDoEvento();
-    const imp = (id, x) => (x.imped || []).map((m, k) => `<span class="ichip">${semana2(m.dia)} ${curto(m.dia)} ${esc6(m.ini)}\u2013${esc6(m.fim)} <a href="javascript:void 0" data-act="del-imp" data-id="${id}" data-k="${k}" title="Remover">\u2715</a></span>`).join("");
+    const imp = (id, x) => (x.imped || []).map((m, k) => `<span class="ichip">${semana2(m.dia)} ${curto(m.dia)} ${esc7(m.ini)}\u2013${esc7(m.fim)} <a href="javascript:void 0" data-act="del-imp" data-id="${id}" data-k="${k}" title="Remover">\u2715</a></span>`).join("");
     el.innerHTML = `<div class="card"><div class="row">${sel}<b>${duplas.length} duplas</b><span class="muted small">A ordem \xE9 o ranking (cabe\xE7as de chave primeiro). Use \u2191\u2193 para ajustar.</span><span class="spacer"></span><button class="btn sm" data-act="add-dupla">+ Dupla</button></div></div>
   <div class="tbl-wrap"><table><thead><tr><th style="width:50px">Rank</th><th>Jogador 1</th><th>Jogador 2</th><th>Impedimentos <span class="muted small">(n\xE3o pode jogar)</span></th><th style="width:150px"></th></tr></thead><tbody>
-  ${duplas.map(([id, x], i) => `<tr><td class="pos">${i + 1}\xAA</td><td><input type="text" value="${esc6(x.j1)}" data-dupla="${id}" data-k="j1" style="width:100%"></td><td><input type="text" value="${esc6(x.j2)}" data-dupla="${id}" data-k="j2" style="width:100%"></td>
+  ${duplas.map(([id, x], i) => `<tr><td class="pos">${i + 1}\xAA</td><td><input type="text" value="${esc7(x.j1)}" data-dupla="${id}" data-k="j1" style="width:100%"></td><td><input type="text" value="${esc7(x.j2)}" data-dupla="${id}" data-k="j2" style="width:100%"></td>
   <td>${imp(id, x)} ${ui2.impEdit === id ? `<span class="row" style="gap:4px;margin-top:4px"><select id="i-dia">${dias.map((dd) => opt(dd, `${semana2(dd)} ${curto(dd)}`, ui2.idia || dias[0])).join("")}</select><input type="text" id="i-ini" value="08:00" style="width:58px"><span class="muted">\xE0s</span><input type="text" id="i-fim" value="12:00" style="width:58px"><button class="btn sm primary" data-act="add-imp" data-id="${id}">OK</button><button class="btn sm" data-act="imp-cancel">\u2715</button></span>` : dias.length ? `<button class="btn sm" data-act="imp-edit" data-id="${id}">+ Impedimento</button>` : ""}</td>
   <td style="white-space:nowrap"><button class="btn sm" data-act="dupla-up" data-id="${id}" ${i ? "" : "disabled"}>\u2191</button> <button class="btn sm" data-act="dupla-down" data-id="${id}" ${i < duplas.length - 1 ? "" : "disabled"}>\u2193</button> <button class="btn sm danger" data-act="del-dupla" data-id="${id}">\u2715</button></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Nenhuma dupla ainda.</td></tr>'}
   </tbody></table></div>
@@ -5069,17 +5432,17 @@ Deseja alterar os jogos mesmo assim?`)) return false;
     const fopts = (cur) => Object.entries(FORMATOS_PLACAR).map(([k, f]) => opt(k, f.nome, cur)).join("");
     el.innerHTML = `<div class="card row"><span class="muted small">Cada categoria tem seus grupos e sua chave. Escolha o formato de placar da fase de grupos e da eliminat\xF3ria.</span><span class="spacer"></span><button class="btn sm" data-act="add-cat">+ Categoria</button></div>
   <div class="tbl-wrap"><table><thead><tr><th>Categoria</th><th>Placar na fase de grupos</th><th>Placar no mata-mata</th><th></th></tr></thead><tbody>
-  ${D3.categorias.map((c, i) => `<tr><td><input type="text" value="${esc6(c.nome)}" data-cat="${i}" data-k="nome" style="width:100%"></td>
+  ${D3.categorias.map((c, i) => `<tr><td><input type="text" value="${esc7(c.nome)}" data-cat="${i}" data-k="nome" style="width:100%"></td>
     <td><select data-cat="${i}" data-k="fmtGrupo">${fopts(c.fmtGrupo)}</select></td><td><select data-cat="${i}" data-k="fmtMata">${fopts(c.fmtMata)}</select></td>
     <td style="white-space:nowrap"><button class="btn sm" data-act="cat-up" data-i="${i}" ${i ? "" : "disabled"}>\u2191</button> <button class="btn sm" data-act="cat-down" data-i="${i}" ${i < D3.categorias.length - 1 ? "" : "disabled"}>\u2193</button> <button class="btn sm danger" data-act="del-cat" data-i="${i}">Remover</button></td></tr>`).join("")}
   </tbody></table></div>`;
   }
   function tabEvento(el) {
-    const f = (k, l, ph = "") => `<label style="flex:1;min-width:220px">${l}<br><input type="text" value="${esc6(D3[k])}" data-root="${k}" placeholder="${esc6(ph)}" style="width:100%"></label>`;
+    const f = (k, l, ph = "") => `<label style="flex:1;min-width:220px">${l}<br><input type="text" value="${esc7(D3[k])}" data-root="${k}" placeholder="${esc7(ph)}" style="width:100%"></label>`;
     const datas = [...D3.datas || []].sort((a, b) => diaKey(a) < diaKey(b) ? -1 : 1);
     el.innerHTML = `<div class="card"><h3 style="margin-top:0">Evento</h3><div class="row">${f("nome", "Nome do torneio")}${f("local", "Local", "Padel Joa\xE7aba \xB7 Joa\xE7aba/SC")}${f("contato", "Contato", "(49) 9 9999-9999")}</div></div>
   <div class="card"><h3 style="margin-top:0">Datas do torneio</h3>
-    <div class="row">${datas.map((x) => `<span class="ichip big">${semana2(x)} ${esc6(x)} <a href="javascript:void 0" data-act="mudar-data" data-dia="${esc6(x)}" title="Trocar esta data (leva junto hor\xE1rios e jogos)">\u270E</a> <a href="javascript:void 0" data-act="del-data" data-dia="${esc6(x)}" title="Remover data">\u2715</a></span>`).join("") || '<span class="muted">Nenhuma data.</span>'}</div>
+    <div class="row">${datas.map((x) => `<span class="ichip big">${semana2(x)} ${esc7(x)} <a href="javascript:void 0" data-act="mudar-data" data-dia="${esc7(x)}" title="Trocar esta data (leva junto hor\xE1rios e jogos)">\u270E</a> <a href="javascript:void 0" data-act="del-data" data-dia="${esc7(x)}" title="Remover data">\u2715</a></span>`).join("") || '<span class="muted">Nenhuma data.</span>'}</div>
     <div class="row" style="margin-top:10px"><input type="text" id="nova-data" placeholder="dd/mm/aaaa" style="width:120px"><button class="btn primary" data-act="add-data">+ Adicionar data</button></div>
     <p class="muted small" style="margin:8px 0 0">Depois de cadastrar as datas, defina os hor\xE1rios de cada quadra em <a href="${BASE2}/admin/quadras">Quadras e hor\xE1rios</a>.</p></div>
   <div class="card"><h3 style="margin-top:0">Backup</h3><div class="row"><button class="btn" data-act="export">Baixar backup (.json)</button><label class="btn">Restaurar backup<input type="file" accept=".json" id="imp" hidden></label></div></div>
@@ -5176,7 +5539,7 @@ Deseja alterar os jogos mesmo assim?`)) return false;
       const [tipo, alvo] = t.value.split(":");
       if (!tipo) return;
       if (tipo === "swap") return trocarDupla(ds.acao, ds.d, alvo);
-      if (tipo === "move") return moverDupla(ds.acao, ds.d, alvo);
+      if (tipo === "move") return moverDupla2(ds.acao, ds.d, alvo);
     }
     if (ds.manual) {
       t.blur();
@@ -5221,7 +5584,7 @@ Deseja alterar os jogos mesmo assim?`)) return false;
     }
     return save2(u, gOut && gOut.id !== gid ? "Duplas trocadas de grupo" : "Dupla trocada");
   }
-  function moverDupla(gid, did, alvoId) {
+  function moverDupla2(gid, did, alvoId) {
     const g = D3.grupos[gid], alvo = D3.grupos[alvoId];
     if (g.duplas.length <= 2) {
       alert(`O Grupo ${g.nome} ficaria com s\xF3 1 dupla. Use "Trocar de lugar" em vez de mover.`);
@@ -5713,7 +6076,7 @@ Digite REMOVER para confirmar`, "REMOVER")) return;
     try {
       await store2.init();
     } catch (e) {
-      $app2.innerHTML = `<div class="card warn">Erro ao conectar: ${esc6(e.message)}</div>`;
+      $app2.innerHTML = `<div class="card warn">Erro ao conectar: ${esc7(e.message)}</div>`;
       return;
     }
     store2.onAuth((ok) => {
@@ -5795,7 +6158,7 @@ Digite REMOVER para confirmar`, "REMOVER")) return;
   window.addEventListener("hashchange", () => {
     if (prefixo() !== atual && (appDe(prefixo()) || appDe(atual))) location.reload();
   });
-  var esc7 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc8 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var ICON = { equipes: "\u2694\uFE0F", grupos: "\u{1F3C6}" };
   if (appDe(atual)) appDe(atual).start();
   else {
@@ -5809,8 +6172,8 @@ Digite REMOVER para confirmar`, "REMOVER")) return;
       <div class="hub-grid">${Object.entries(FORMATOS).map(([k, f]) => `
         <div class="card hub-card">
           <div class="hub-ic">${ICON[k] || "\u{1F3BE}"}</div>
-          <h2>${esc7(f.nome)}</h2>
-          <p class="muted small">${esc7(f.descricao)}</p>
+          <h2>${esc8(f.nome)}</h2>
+          <p class="muted small">${esc8(f.descricao)}</p>
           <div class="row">${k === "grupos" ? `<a class="btn primary" href="#/grupos">Ver eventos</a>` : `<a class="btn primary" href="#/${k}/">Ver ao vivo</a><a class="btn" href="#/${k}/tv" target="_blank">Modo TV \u2197</a><span class="spacer"></span><a class="btn" href="#/${k}/admin">\u{1F512} Admin</a>`}</div>
         </div>`).join("")}
       </div>
