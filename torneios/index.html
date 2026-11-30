@@ -834,6 +834,54 @@ body.srt-on{overflow:hidden}
 .stb-card{border-left:6px solid var(--amber)} .stb-card.ok{border-left-color:var(--lime)}
 .stb-card .score{width:64px;text-align:center;font-size:18px;font-weight:800}
 
+/* ===== logos do evento (torneio + patrocínio) ===== */
+.logo-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.logo-slot{display:flex;flex-direction:column;gap:8px}
+.logo-prev{min-height:120px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;flex-wrap:wrap;background:var(--panel2)}
+.logo-prev.escuro{background:#0d0e0a}
+.logo-prev img{max-height:160px;max-width:100%}
+.logo-pat{position:relative;background:#fff;border-radius:8px;padding:6px}
+.logo-pat img{max-height:90px;display:block}
+.logo-pat .btn{position:absolute;top:-8px;right:-8px;padding:1px 6px}
+/* TV */
+.lg-torneio{display:inline-flex;align-items:center;justify-content:center;background:#0d0e0a;border-radius:.5em;padding:.25em .45em;flex:none}
+.lg-torneio img{height:4.4em;width:auto;display:block}
+.tv-patro{display:flex;align-items:center;gap:.6em;background:#fff;border-radius:.7em;padding:.35em .8em;box-shadow:0 0 0 2px rgba(226,245,54,.5);flex:none}
+.tv-patro small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.6em;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#555}
+.tv-patro img{height:3.6em;width:auto;display:block}
+.tv:not(.is-tv) .tv-patro img{height:56px}
+.tv:not(.is-tv) .lg-torneio img{height:64px}
+/* página dos jogadores */
+.lg-torneio-pub{display:inline-flex;background:#0d0e0a;border-radius:12px;padding:8px 14px;margin-bottom:8px}
+.lg-torneio-pub img{height:150px;width:auto;display:block}
+.gp-h.com-logo .gp-tt{display:flex;flex-direction:column;align-items:center}
+.patro-band{display:flex;align-items:center;justify-content:center;gap:16px;background:#fff;border-radius:var(--r);padding:12px 18px;margin:0 0 12px;box-shadow:0 0 0 2px rgba(226,245,54,.45)}
+.patro-band small{font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#555}
+.patro-band img{height:84px;width:auto;max-width:70%}
+@media (max-width:640px){ .lg-torneio-pub img{height:120px} .patro-band img{height:64px} }
+/* sorteio */
+.srt-lt{display:inline-flex;background:#0d0e0a;border-radius:.5em;padding:.2em .4em;border:1px solid rgba(226,245,54,.25)}
+.srt-lt img{height:4.6em;width:auto;display:block}
+.srt-pt{display:flex;align-items:center;gap:.5em;background:#fff;border-radius:.6em;padding:.3em .7em}
+.srt-pt small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.6em;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#555}
+.srt-pt img{height:3.8em;width:auto;display:block}
+.srt-h{gap:1.2em}
+.is-tv .lg-torneio img{height:6em}
+.is-tv .tv-patro img{height:5em}
+.is-tv .tv-h{min-height:6.6em}
+.srt .btn:not(.primary){background:#1b1f15;color:#eef2e6;border-color:#2a3020}
+/* logos sem fundo: versão do tema */
+.lg-torneio,.lg-torneio-pub{background:transparent!important;padding:0!important;border:0!important}
+.lg-torneio .lt-lt,.lg-torneio-pub .lt-lt{display:none!important}
+:root[data-theme="light"] .lg-torneio .lt-dk,:root[data-theme="light"] .lg-torneio-pub .lt-dk{display:none!important}
+:root[data-theme="light"] .lg-torneio .lt-lt,:root[data-theme="light"] .lg-torneio-pub .lt-lt{display:block!important}
+.tv-patro,.patro-band,.srt-pt{background:transparent!important;box-shadow:none!important;padding:0!important}
+.patro-band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:10px 0!important}
+.tv-patro small,.patro-band small,.srt-pt small{color:var(--muted)!important}
+.srt-pt small{color:#9aa38a!important}
+.srt-lt{background:transparent!important;border:0!important;padding:0!important}
+.logo-prev.claro{background:#fff}
+
 </style>
 <script>
   // tema salvo (claro/escuro); se não houver, segue o sistema
@@ -2322,6 +2370,7 @@ body.srt-on{overflow:hidden}
     const t = {};
     for (const e of d.equipes) t[e.id] = { equipe: e, vc: 0, dc: 0, cj: 0, vj: 0, dj: 0, gp: 0, gc: 0 };
     const res = d.confrontos.map((c) => [c, resultadoConfronto(d, c)]);
+    const completo = res.length > 0 && res.every(([, r]) => r.vencedor && r.fin === r.total);
     for (const [c, r] of res) {
       const A = t[c.a], B = t[c.b];
       if (!A || !B) continue;
@@ -2395,12 +2444,12 @@ body.srt-on{overflow:hidden}
           out.push({ ...byId[sub[0]], pos: ++pos });
           continue;
         }
-        const chave = [...sub].sort().join("+"), s = d.sorteiosClass?.[chave];
+        const chave = [...sub].sort().join("+"), s = completo ? d.sorteiosClass?.[chave] : null;
         if (s && s.length === sub.length) s.forEach((id) => out.push({ ...byId[id], pos: ++pos, sorteio: true }));
         else {
           const p0 = pos + 1;
           sub.forEach((id) => {
-            out.push({ ...byId[id], pos: p0, empate: chave });
+            out.push({ ...byId[id], pos: p0, ...completo ? { empate: chave } : {} });
             pos++;
           });
         }
@@ -2408,6 +2457,10 @@ body.srt-on{overflow:hidden}
     }
     return out;
   }
+  var torneioCompleto = (d) => d.confrontos.length > 0 && d.confrontos.every((c) => {
+    const r = resultadoConfronto(d, c);
+    return r.vencedor && r.fin === r.total;
+  });
   var empatesClass = (d) => [...new Set(classificacao(d).filter((r) => r.empate).map((r) => r.empate))];
   function syncJogos(d) {
     const want = /* @__PURE__ */ new Set();
@@ -2618,16 +2671,16 @@ body.srt-on{overflow:hidden}
     const lider = cls[0];
     el.innerHTML = `<div class="tv ${tv ? "is-tv" : ""}">
     <header class="tv-h">
-      ${logoHtml("lg-tv")}<div class="tv-title">${esc(D4.nome)}</div>
+      ${logoHtml("lg-tv")}${D4.logoTorneio || D4.logoTorneioClaro ? `<span class="lg-torneio">${logoTorneioHtml(D4)}</span>` : ""}<div class="tv-title">${esc(D4.nome)}</div>
       <div class="tv-prog"><div class="tv-prog-t"><span>${acabou ? "Torneio encerrado" : "Rodada " + rod}</span><span>${fin}/${total} jogos</span></div><div class="bar"><i style="width:${total ? fin / total * 100 : 0}%"></i></div></div>
-      <div class="tv-clock" id="tv-clock"></div>${location.hash.endsWith("/tv") ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
+      <div class="tv-clock" id="tv-clock"></div>${(D4.patrocinadores || []).length ? `<div class="tv-patro"><small>Patroc\xEDnio</small>${D4.patrocinadores.map((x) => `<img src="${x.src}" alt="">`).join("")}</div>` : ""}${location.hash.endsWith("/tv") ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
     </header>
     <section class="tv-cls card-tv">
       ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos vencidos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
       <h2>Classifica\xE7\xE3o</h2>
       <div class="tv-cls-h"><span></span><span></span><span title="Vit\xF3rias em confrontos">Conf.</span><span title="Vit\xF3rias em jogos">Jogos</span><span title="Saldo de games">Saldo</span></div>
       ${cls.map((r) => `<div class="tv-cls-r ${r.pos === 1 && (lider.vc || lider.vj) ? "lead" : ""}"><span class="p">${r.pos === 1 && acabou && !r.empate ? "\u{1F3C6}" : r.pos + "\xBA"}${r.sorteio ? "\u{1F3B2}" : ""}</span><span class="n">${sw(r.equipe.id, "sw lg")}${esc(r.equipe.nome)}</span><span class="v">${r.vc}</span><span>${r.vj}</span><span>${r.saldo > 0 ? "+" : ""}${r.saldo}</span></div>`).join("")}
-      <p class="tv-crit">Conf. = confrontos vencidos \xB7 desempate: jogos vencidos, saldo de games</p>
+      <p class="tv-crit">Conf. = confrontos vencidos \xB7 desempate: jogos vencidos \u203A saldo de games \u203A confronto direto</p>
     </section>
     <section class="tv-quadras card-tv">
       <h2>${acabou ? "Quadras" : "Agora nas quadras"}</h2>
@@ -2651,6 +2704,11 @@ body.srt-on{overflow:hidden}
     if (c) c.textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   }
   setInterval(tick, 1e4);
+  var patroBand = (D4) => (D4.patrocinadores || []).length ? `<div class="patro-band"><small>Patroc\xEDnio</small>${D4.patrocinadores.map((x) => `<img src="${x.src}" alt="Patrocinador">`).join("")}</div>` : "";
+  var logoTorneioHtml = (D4) => {
+    const dk = D4.logoTorneio || D4.logoTorneioClaro, lt = D4.logoTorneioClaro || D4.logoTorneio;
+    return `<img class="lt-dk" src="${dk}" alt=""><img class="lt-lt" src="${lt}" alt="">`;
+  };
 
   // build/deploy-src/js/confirma.js
   var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -2686,15 +2744,16 @@ body.srt-on{overflow:hidden}
 
   // build/deploy-src/js/equipes/sorteio.js
   var esc3 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var logosSrt = (lt, ps) => `${lt ? `<span class="srt-lt"><img src="${lt}" alt=""></span>` : ""}${(ps || []).length ? `<span class="srt-pt"><small>Patroc\xEDnio</small>${ps.map((x) => `<img src="${x.src}" alt="">`).join("")}</span>` : ""}`;
   var rand = (a, b) => a + Math.random() * (b - a);
   var T = { embaralhar: 1400, passo: 160, subir: 280, abrir: 300, ler: 330, voar: 340, entreCat: 450 };
-  function animarSorteio({ nome: nome2, categorias, equipes, resultado }) {
+  function animarSorteio({ nome: nome2, categorias, equipes, resultado, logoTorneio, patrocinadores }) {
     return new Promise((resolve) => {
       let iniciado = false, pular = false, acabou = false;
       const el = document.createElement("div");
       el.className = "srt";
       el.innerHTML = `
-      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>Sorteio das equipes</h1></div><span class="srt-sp"></span><div class="srt-clock" id="srt-clock"></div></header>
+      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>Sorteio das equipes</h1></div><span class="srt-sp"></span>${logosSrt(logoTorneio, patrocinadores)}<div class="srt-clock" id="srt-clock"></div></header>
       <div class="srt-main">
         <section class="srt-urna">
           <div class="srt-cat" id="srt-cat">Pronto para sortear</div>
@@ -2810,13 +2869,13 @@ body.srt-on{overflow:hidden}
       }
     });
   }
-  function animarOrdem({ nome: nome2, titulo, itens, pos0 = 1 }) {
+  function animarOrdem({ nome: nome2, titulo, itens, pos0 = 1, logoTorneio, patrocinadores }) {
     return new Promise((resolve) => {
       let iniciado = false, pular = false, acabou = false;
       const el = document.createElement("div");
       el.className = "srt srt-ordem";
       el.innerHTML = `
-      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>${esc3(titulo)}</h1></div><span class="srt-sp"></span><div class="srt-clock" id="srt-clock"></div></header>
+      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>${esc3(titulo)}</h1></div><span class="srt-sp"></span>${logosSrt(logoTorneio, patrocinadores)}<div class="srt-clock" id="srt-clock"></div></header>
       <div class="srt-main">
         <section class="srt-urna"><div class="srt-cat" id="srt-cat">Empate total</div>
           <div class="srt-prog">${itens.map((e) => esc3(e.nome)).join(" \xB7 ")}</div><div class="srt-pilha" id="srt-pilha"></div></section>
@@ -2984,6 +3043,49 @@ body.srt-on{overflow:hidden}
     return `R${c?.rodada} \xB7 ${k?.nome} \xB7 ${a} x ${b}`;
   }
   var sortedJogos = () => Object.entries(D.jogos).sort(([, a], [, b]) => (a.slot ?? 9999) - (b.slot ?? 9999) || (a.quadra ?? 99) - (b.quadra ?? 99));
+  function reduzirImagem(file, max) {
+    return new Promise((ok, erro) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onerror = () => erro(new Error("arquivo de imagem inv\xE1lido"));
+      img.onload = () => {
+        const c0 = document.createElement("canvas");
+        c0.width = img.naturalWidth;
+        c0.height = img.naturalHeight;
+        const x0 = c0.getContext("2d");
+        x0.drawImage(img, 0, 0);
+        let { width: W, height: H } = c0, top = 0, left = 0, right = W - 1, bot = H - 1;
+        try {
+          const a = x0.getImageData(0, 0, W, H).data, al = (x2, y) => a[(y * W + x2) * 4 + 3];
+          const linhaVazia = (y) => {
+            for (let x2 = 0; x2 < W; x2 += 2) if (al(x2, y) > 8) return false;
+            return true;
+          };
+          const colVazia = (x2) => {
+            for (let y = top; y <= bot; y += 2) if (al(x2, y) > 8) return false;
+            return true;
+          };
+          while (top < bot && linhaVazia(top)) top++;
+          while (bot > top && linhaVazia(bot)) bot--;
+          while (left < right && colVazia(left)) left++;
+          while (right > left && colVazia(right)) right--;
+        } catch (e) {
+        }
+        const cw = right - left + 1, ch = bot - top + 1, k = Math.min(1, max / Math.max(cw, ch));
+        const c = document.createElement("canvas");
+        c.width = Math.round(cw * k);
+        c.height = Math.round(ch * k);
+        const x = c.getContext("2d");
+        x.imageSmoothingQuality = "high";
+        x.drawImage(c0, left, top, cw, ch, 0, 0, c.width, c.height);
+        let out = c.toDataURL("image/webp", 0.9);
+        if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/png");
+        URL.revokeObjectURL(url);
+        if (out.length > 45e4) return erro(new Error("imagem muito pesada mesmo depois de reduzida"));
+        ok(out);
+      };
+      img.src = url;
+    });
+  }
   var ADMIN_TABS = [
     ["config", "1. Configura\xE7\xF5es"],
     ["categorias", "2. Categorias"],
@@ -3070,10 +3172,11 @@ body.srt-on{overflow:hidden}
     const cls = classificacao(D), tot = Object.keys(D.jogos).length, fin = Object.values(D.jogos).filter(isFinal).length;
     const camp = tot && fin === tot ? cls[0] : null;
     $app.innerHTML = `
-    <div class="gp-h"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt"><h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
+    <div class="gp-h ${D.logoTorneio || D.logoTorneioClaro ? "com-logo" : ""}"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt">${D.logoTorneio || D.logoTorneioClaro ? `<div class="lg-torneio-pub">${logoTorneioHtml(D)}</div>` : ""}<h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
     ${camp ? `<div class="champ champ-pub"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${esc4(camp.equipe.nome)}</b><span>${camp.vc} confrontos vencidos \xB7 ${camp.vj} jogos \xB7 saldo ${camp.saldo > 0 ? "+" : ""}${camp.saldo}</span></div></div>` : ""}
+    ${patroBand(D)}
     <nav class="gp-tabs eq2"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos" class="on">Confrontos</a></nav>
-    <h2 class="sec-t">Classifica\xE7\xE3o</h2><p class="muted small">Crit\xE9rios: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A games pr\xF3</p>
+    <h2 class="sec-t">Classifica\xE7\xE3o</h2><p class="muted small">Crit\xE9rios: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A confronto direto \u203A sorteio</p>
     ${tabelaClassificacao()}
     <h2 class="sec-t">Confrontos</h2>
     ${Object.keys(porRodada).sort((a, b) => a - b).map((r) => `<h3>Rodada ${r}</h3><div class="grid2">${porRodada[r].map(confCard).join("")}</div>`).join("")}
@@ -3109,6 +3212,7 @@ body.srt-on{overflow:hidden}
   }
   function avisosDesempate() {
     let h = "";
+    if (D.sorteiosClass && Object.keys(D.sorteiosClass).length && !torneioCompleto(D)) save({ sorteiosClass: {} });
     for (const c of D.confrontos) {
       const r = resultadoConfronto(D, c);
       if (!r.precisaStb) continue;
@@ -3370,7 +3474,7 @@ body.srt-on{overflow:hidden}
     };
     const resultado = {};
     for (const k of D.categorias) resultado[k.id] = embaralhar(lista(k.id)).map((p) => p.nome);
-    const ok = await animarSorteio({ nome: D.nome, categorias: D.categorias, equipes: D.equipes, resultado });
+    const ok = await animarSorteio({ nome: D.nome, categorias: D.categorias, equipes: D.equipes, resultado, logoTorneio: D.logoTorneio, patrocinadores: D.patrocinadores });
     if (!ok) return toast("Sorteio cancelado \u2014 nada foi alterado");
     const u = { sorteio: { em: Date.now() } };
     D.equipes.forEach((e, i) => D.categorias.forEach((k) => u[`duplas.${e.id}.${k.id}`] = resultado[k.id][i]));
@@ -3386,6 +3490,16 @@ body.srt-on{overflow:hidden}
     <div class="row"><label style="flex:1">Nome<br><input type="text" value="${esc4(D.nome)}" data-root="nome" style="width:100%"></label>
     <label>Games por jogo (soma dos dois lados)<br><input type="number" min="0" value="${D.gamesPorJogo ?? ""}" data-root="gamesPorJogo" data-type="num" style="width:120px"></label></div>
     <p class="muted small">Games por jogo serve s\xF3 para avisar quando um placar n\xE3o fecha a soma (ex.: 5\xD74 = 9). Deixe vazio para desativar.</p></div>
+  <div class="card"><h3 style="margin-top:0">Logos do evento</h3>
+    <p class="muted small" style="margin-top:0">Aparecem na TV, na p\xE1gina dos jogadores e na tela do sorteio. Envie PNG (de prefer\xEAncia com fundo transparente); o sistema reduz o tamanho sozinho.</p>
+    <div class="logo-cfg">
+      <div class="logo-slot"><b>Logo do torneio \xB7 modo escuro</b><div class="logo-prev escuro">${D.logoTorneio ? `<img src="${D.logoTorneio}" alt="">` : '<span class="muted small">sem logo</span>'}</div>
+        <div class="row"><label class="btn sm">Enviar imagem<input type="file" accept="image/*" data-logo="torneio" hidden></label>${D.logoTorneio ? '<button class="btn sm danger" data-act="logo-del" data-tipo="torneio">Remover</button>' : ""}</div></div>
+      <div class="logo-slot"><b>Logo do torneio \xB7 modo claro</b><div class="logo-prev claro">${D.logoTorneioClaro ? `<img src="${D.logoTorneioClaro}" alt="">` : '<span class="muted small">sem logo (usa a do modo escuro)</span>'}</div>
+        <div class="row"><label class="btn sm">Enviar imagem<input type="file" accept="image/*" data-logo="torneioClaro" hidden></label>${D.logoTorneioClaro ? '<button class="btn sm danger" data-act="logo-del" data-tipo="torneioClaro">Remover</button>' : ""}</div></div>
+      <div class="logo-slot"><b>Patrocinador</b><div class="logo-prev">${(D.patrocinadores || []).map((x, i) => `<div class="logo-pat"><img src="${x.src}" alt=""><button class="btn sm danger" data-act="logo-del" data-tipo="patro" data-i="${i}" title="Remover">\u2715</button></div>`).join("") || '<span class="muted small">sem patrocinador</span>'}</div>
+        <div class="row"><label class="btn sm">+ Adicionar patrocinador<input type="file" accept="image/*" data-logo="patro" hidden></label></div></div>
+    </div></div>
   <div class="card"><h3 style="margin-top:0">Backup</h3><div class="row">
     <button class="btn" data-act="export">Baixar backup (.json)</button>
     <label class="btn">Restaurar backup<input type="file" accept=".json" id="imp" hidden></label></div></div>
@@ -3430,6 +3544,16 @@ body.srt-on{overflow:hidden}
       return save(u, "Placar salvo");
     }
     if (ds.status) return save({ [`jogos.${ds.status}.status`]: t.value }, "Status salvo");
+    if (ds.logo && t.files?.[0]) {
+      try {
+        const src = await reduzirImagem(t.files[0], ds.logo === "patro" ? 700 : 900);
+        if (ds.logo === "torneio") return save({ logoTorneio: src }, "Logo do torneio (modo escuro) salva");
+        if (ds.logo === "torneioClaro") return save({ logoTorneioClaro: src }, "Logo do torneio (modo claro) salva");
+        return save({ patrocinadores: [...D.patrocinadores || [], { src }] }, "Patrocinador adicionado");
+      } catch (err) {
+        return alert("N\xE3o foi poss\xEDvel usar essa imagem: " + err.message);
+      }
+    }
     if (ds.stb) {
       const v = ds.k === "cat" ? t.value : t.value === "" ? null : Math.max(0, parseInt(t.value, 10));
       return save({ [`confrontos`]: D.confrontos.map((c) => c.id === ds.stb ? { ...c, stb: { ...c.stb || {}, cat: (c.stb || {}).cat || D.categorias[0]?.id, [ds.k]: v } } : c) }, ds.k === "cat" ? "Categoria do super tie-break salva" : "Super tie-break salvo");
@@ -3621,6 +3745,11 @@ Os jogos dela saem dos confrontos e da grade${n ? `, e as ${n} dupla(s) v\xE3o p
       }
       case "sortear":
         return sortear();
+      case "logo-del": {
+        if (!confirm("Remover esta logo?")) return;
+        if (b.dataset.tipo === "torneio" || b.dataset.tipo === "torneioClaro") return save({ [b.dataset.tipo === "torneio" ? "logoTorneio" : "logoTorneioClaro"]: null }, "Logo removida");
+        return save({ patrocinadores: (D.patrocinadores || []).filter((_, k) => k !== i) }, "Patrocinador removido");
+      }
       case "stb-sortear-cat": {
         const a = new Uint32Array(1);
         crypto.getRandomValues(a);
@@ -3643,7 +3772,7 @@ ${k.nome}`);
           [ordem[x], ordem[y]] = [ordem[y], ordem[x]];
         }
         const pos0 = classificacao(D).find((r) => r.empate === chave)?.pos || 1;
-        const ok = await animarOrdem({ nome: D.nome, titulo: "Sorteio de desempate", itens: ordem.map((id) => equipeById(D, id)), pos0 });
+        const ok = await animarOrdem({ nome: D.nome, titulo: "Sorteio de desempate", itens: ordem.map((id) => equipeById(D, id)), pos0, logoTorneio: D.logoTorneio, patrocinadores: D.patrocinadores });
         if (!ok) return toast("Sorteio cancelado");
         return save({ [`sorteiosClass.${chave}`]: ordem }, "Sorteio de desempate salvo");
       }
