@@ -881,6 +881,113 @@ body.srt-on{overflow:hidden}
 .srt-pt small{color:#9aa38a!important}
 .srt-lt{background:transparent!important;border:0!important;padding:0!important}
 .logo-prev.claro{background:#fff}
+.av-tabs{margin-bottom:12px}
+
+/* ===== TV Equipes v2: quadras (agora + próximo), cabo de guerra, alertas, comemoração ===== */
+.tv.eqtv{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "q" "s" "f"}
+.eqtv .tv-h{grid-area:h} .eqtv .eq-q{grid-area:q} .eqtv .eq-side{grid-area:s;display:flex;flex-direction:column;gap:var(--gap);min-height:0} .eqtv .tv-f{grid-area:f}
+@media (min-width:1000px){ .tv.eqtv:not(.is-tv){grid-template-columns:minmax(0,64fr) minmax(0,36fr);grid-template-areas:"h h" "q s" "f f"} }
+.tv.eqtv.is-tv{height:100%;grid-template-columns:minmax(0,66fr) minmax(0,34fr);grid-template-areas:"h h" "q s" "f f";grid-template-rows:auto minmax(0,1fr) auto}
+.eqtv.is-tv .eq-q,.eqtv.is-tv .eq-side>section{min-height:0;overflow:hidden}
+.eqtv.is-tv .eq-cabo{flex:1.25} .eqtv.is-tv .eq-cls{flex:1}
+.eqtv .eq-q h2,.eqtv .eq-side h2{margin-bottom:.5em}
+.qd-list{display:flex;flex-direction:column;gap:.5em}
+.eqtv.is-tv .qd-list{height:calc(100% - 1.8em)}
+.eqtv.is-tv .qd{flex:1;min-height:0}
+/* cartão da quadra */
+.qd{display:grid;grid-template-columns:7.2em minmax(0,1fr);grid-template-rows:auto auto;column-gap:.9em;background:var(--panel2);border:1px solid var(--line);border-radius:.8em;padding:.45em .9em;align-items:stretch;position:relative}
+.qd.live{border-color:rgba(255,176,32,.55);background:linear-gradient(90deg,rgba(255,176,32,.08),var(--panel2) 45%)}
+.qd.done{grid-template-rows:auto;opacity:.5}
+.qd-q{grid-row:1 / span 2;display:flex;flex-direction:column;justify-content:center;font-weight:900;font-style:italic;text-transform:uppercase;font-size:1.2em;border-right:1px solid var(--line);padding-right:.6em;line-height:1.05}
+.qd-q small{font-size:.58em;color:var(--lime-txt);letter-spacing:.06em;margin-top:.3em}
+.qd-st{font-size:.55em;font-style:normal;color:var(--muted);margin-top:.35em;display:flex;align-items:center;gap:.35em;letter-spacing:.06em}
+.qd.live .qd-st{color:var(--amber)}
+.qd-vazio{color:var(--muted);align-self:center}
+.qd-now{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.8em;padding:.15em 0 .3em;position:relative}
+.qd-d{min-width:0} .qd-d.r{text-align:right}
+.qd-n{display:flex;flex-direction:column;font-weight:800;font-size:1.22em;line-height:1.08}
+.qd-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qd-e{display:flex;align-items:center;gap:.35em;font-size:.68em;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.15em;font-weight:700}
+.qd-d.r .qd-e{justify-content:flex-end}
+.qd-pl-s{font-size:2em;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qd-pl-s span{color:var(--muted);margin:0 .15em;font-weight:500}
+.qd-pl-s .vs{font-size:.6em}
+/* próximo */
+.qd-px{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l l l" "a x b";align-items:center;column-gap:.8em;border-top:1px dashed var(--line);padding-top:.25em}
+.qd-px.none{display:flex}
+.qd-pl{grid-area:l;display:flex;justify-content:center;align-items:center;gap:.8em;font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.qd-lbl{color:var(--lime-txt)} .qd-ph{font-variant-numeric:tabular-nums} .qd-pc{color:var(--muted)}
+.qd-px .qd-d:first-of-type{grid-area:a} .qd-px .qd-x{grid-area:x;color:var(--muted)} .qd-px .qd-d.r{grid-area:b}
+.qd-px .qd-n{font-size:.98em;font-weight:700}
+.qd-px.chama .qd-lbl{animation:chama 1.6s ease-in-out infinite;background:var(--lime);color:#0d0e0a;border-radius:.3em;padding:.05em .45em}
+@keyframes chama{50%{box-shadow:0 0 0 .35em rgba(226,245,54,.25)}}
+/* jogo decisivo */
+.qd.dec{border:2px solid #ff5d3a;box-shadow:0 0 1.2em rgba(255,93,58,.35);animation:decis 1.8s ease-in-out infinite}
+@keyframes decis{50%{box-shadow:0 0 2em rgba(255,93,58,.6)}}
+.qd-dec{position:absolute;top:-.15em;left:50%;transform:translate(-50%,-50%);background:#ff5d3a;color:#fff;font-weight:900;font-size:.68em;text-transform:uppercase;letter-spacing:.1em;padding:.15em .7em;border-radius:99px;white-space:nowrap}
+/* cabo de guerra */
+.cb-list{display:flex;flex-direction:column;gap:.55em}
+.eqtv.is-tv .cb-list{height:calc(100% - 1.8em);justify-content:space-around}
+.cb{background:var(--panel2);border:1px solid var(--line);border-radius:.8em;padding:.45em .8em}
+.cb-t{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.5em;font-weight:800}
+.cb-t span{display:flex;align-items:center;gap:.4em;min-width:0;white-space:nowrap;overflow:hidden} .cb-t .r{justify-content:flex-end}
+.cb-t .w{color:var(--lime-txt)}
+.cb-t b{font-size:1.5em;font-variant-numeric:tabular-nums} .cb-t b i{font-style:normal;color:var(--muted);margin:0 .2em;font-weight:500}
+.cb-corda{position:relative;height:1.1em;margin:.35em .4em .25em}
+.cb-l{position:absolute;inset:.38em 0;border-radius:99px;background:linear-gradient(90deg,var(--a) 0,var(--a) var(--x),var(--b) var(--x),var(--b) 100%);box-shadow:0 0 0 1px var(--ring);transition:background .8s}
+.cb-l::after{content:'';position:absolute;inset:0;border-radius:99px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 .35em,transparent .35em .7em)}
+.cb-meta{position:absolute;top:0;bottom:0;width:2px;background:var(--muted);opacity:.5} .cb-meta.a{left:0} .cb-meta.b{right:0}
+.cb-corda::before{content:'';position:absolute;left:50%;top:-.15em;bottom:-.15em;width:2px;background:var(--text);opacity:.35}
+.cb-no{position:absolute;top:50%;left:var(--x);width:1.15em;height:1.15em;border-radius:50%;transform:translate(-50%,-50%);background:#e2f536;box-shadow:0 0 0 .18em #0d0e0a,0 0 .8em rgba(226,245,54,.8);transition:left .9s cubic-bezier(.3,1.4,.5,1)}
+.cb.fim .cb-no{background:#fff}
+.cb-f{display:flex;justify-content:space-between;align-items:center;font-size:.75em;gap:.5em}
+.cb-s{font-weight:800;color:var(--muted)} .cb-s.ok{color:var(--lime-txt)} .cb-s.quase{color:var(--amber);animation:chama 1.6s infinite;border-radius:.3em;padding:0 .3em} .cb-s.dec{color:#fff;background:#ff5d3a;border-radius:.3em;padding:0 .4em}
+/* classificação compacta com setas */
+.ec-h,.ec-r{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.2em 3.2em 3.4em;align-items:center;gap:.3em}
+.ec-h{font-size:.65em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em} .ec-h span:nth-child(n+3),.ec-r span:nth-child(n+3){text-align:center;font-variant-numeric:tabular-nums}
+.ec-r{padding:.32em .3em;border-top:1px solid var(--line);font-size:1.02em;transition:background .6s}
+.ec-r .p{font-weight:900;font-style:italic;color:var(--muted)} .ec-r .n{display:flex;align-items:center;gap:.45em;font-weight:700;white-space:nowrap;overflow:hidden}
+.ec-r .v{font-weight:900;font-size:1.15em}
+.ec-r em{font-style:normal;font-size:.7em;margin-left:.2em} .ec-r em.up{color:#3ddc84} .ec-r em.dn{color:#ff5d5d}
+.ec-r.sobe{animation:sobe 1.2s ease} .ec-r.desce{animation:desce 1.2s ease}
+@keyframes sobe{0%{transform:translateY(1.2em);background:rgba(61,220,132,.25)}100%{transform:none}}
+@keyframes desce{0%{transform:translateY(-1.2em);background:rgba(255,93,93,.2)}100%{transform:none}}
+.ec-r:nth-child(3) .p{color:var(--lime-txt)}
+/* comemoração */
+.comemora{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:300;display:flex;justify-content:center;pointer-events:none;animation:cmEntra .6s cubic-bezier(.2,1,.3,1)}
+.comemora::before{content:'';position:absolute;inset:-1em 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 85%,#000) 15%,color-mix(in srgb,var(--c) 85%,#000) 85%,transparent);opacity:.95;box-shadow:0 0 3em rgba(0,0,0,.6)}
+.cm-in{position:relative;text-align:center;color:#fff;padding:1.2em 2em;text-shadow:0 2px 8px rgba(0,0,0,.6);font-size:min(1.5vw,2.6vh)}
+.cm-in small{display:block;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.cm-in b{display:block;font-size:3em;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.05}
+.cm-in span{display:block;font-size:1.3em;font-weight:700;margin-top:.2em}
+.cm-in em{display:inline-block;font-style:normal;margin-top:.5em;font-weight:900;letter-spacing:.06em;background:rgba(0,0,0,.35);border-radius:99px;padding:.2em 1em}
+.comemora.big .cm-in b{font-size:3.6em} .comemora.big .cm-in em{background:#e2f536;color:#0d0e0a;text-shadow:none;font-size:1.25em}
+.comemora.sai{animation:cmSai .6s ease forwards}
+@keyframes cmEntra{from{transform:translate(-100%,-50%);opacity:0}}
+@keyframes cmSai{to{transform:translate(100%,-50%);opacity:0}}
+/* celular */
+@media (max-width:720px){ .qd{grid-template-columns:minmax(0,1fr)} .qd-q{grid-row:auto;flex-direction:row;align-items:baseline;gap:.6em;border-right:0;border-bottom:1px solid var(--line);padding:0 0 .3em;font-size:1em} .qd-n{font-size:1em} .qd-pl-s{font-size:1.4em} }
+/* ajustes TV equipes v2 */
+.qd{grid-template-columns:8.4em minmax(0,1fr);overflow:hidden}
+.qd-q{font-size:1.1em}
+.qd-px .qd-e{display:none}
+.qd-px .qd-n{flex-direction:row;flex-wrap:wrap;column-gap:.3em;font-size:.95em}
+.qd-px .qd-n span+span::before{content:'/ ';color:var(--muted)}
+.qd-px .qd-d.r .qd-n{justify-content:flex-end}
+.eqtv.is-tv .qd-n{font-size:1.12em}
+.eqtv.is-tv .qd-px .qd-n{font-size:.92em}
+.qd-now{padding:.1em 0 .2em}
+.ec-h,.ec-r{grid-template-columns:2.2em minmax(0,1fr) 3.6em 3.6em 3.8em}
+@media (max-width:720px){
+  .eqtv .qd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding:.6em .7em}
+  .eqtv .qd-q{grid-row:auto;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:.2em .6em;border-right:0;border-bottom:1px solid var(--line);padding:0 0 .35em;margin-bottom:.3em;font-size:1em}
+  .eqtv .qd-q small,.eqtv .qd-st{margin-top:0}
+  .eqtv .qd-n{font-size:.95em} .eqtv .qd-n span{white-space:normal}
+  .eqtv .qd-px .qd-n{font-size:.85em}
+  .eqtv .qd-pl{flex-wrap:wrap;gap:.3em .6em;font-size:.65em}
+  .eqtv .qd-pl-s{font-size:1.4em}
+  .eqtv .qd-dec{font-size:.6em;top:.1em}
+}
 
 </style>
 <script>
@@ -2609,6 +2716,11 @@ body.srt-on{overflow:hidden}
       return { nome: nome2, atual: atual2, prox, restantes: pend.length + (vivo ? 1 : 0) };
     });
   }
+  var vistos = null;
+  var posAnt = null;
+  var setas = {};
+  var filaComemora = [];
+  var comemorando = false;
   function renderDashboard(D4, el, { tv, admin }) {
     const cls = classificacao(D4);
     const total = Object.keys(D4.jogos).length;
@@ -2619,77 +2731,83 @@ body.srt-on{overflow:hidden}
     const ultimos = Object.entries(D4.jogos).filter(([, j]) => isFinal(j)).sort(([, a], [, b]) => (b.slot ?? 0) - (a.slot ?? 0) || (a.quadra ?? 0) - (b.quadra ?? 0)).slice(0, tv ? 10 : 8);
     const acabou = fin === total && total > 0;
     const eq = (id) => equipeById(D4, id) || { nome: "?", cor: "#555" };
-    const sw = (id, cls2 = "sw") => `<i class="${cls2}" style="--c:${esc(eq(id).cor)}"></i>`;
-    const nomeDupla2 = (eqId, k) => esc(D4.duplas?.[eqId]?.[k]) || `<span class="dim">${esc(eq(eqId).nome)}</span>`;
-    const duplaCell = (eqId, k, win, right) => `<div class="tv-dupla ${right ? "r" : ""} ${win ? "win" : ""}">
-      <div class="tv-dn">${nomeDupla2(eqId, k)}</div><div class="tv-eq">${sw(eqId)}${esc(eq(eqId).nome)}</div></div>`;
-    const quadraRow = (q) => {
-      if (!q.atual) return `<div class="tv-q done"><div class="tv-qn">${esc(q.nome)}</div><div class="tv-qempty">Jogos encerrados</div></div>`;
-      const [id, j] = q.atual;
-      const c = confById(D4, j.confronto);
-      const k = catById(D4, j.categoria);
-      const vivo = j.status === "andamento";
-      const hasScore = j.pa != null || j.pb != null;
-      let prox = "";
-      if (q.prox) {
-        const [, pj] = q.prox;
-        const pc = confById(D4, pj.confronto);
-        const mini = (e, right) => `<div class="tv-nd ${right ? "r" : ""}"><div class="tv-ndn">${nomeDupla2(e, pj.categoria)}</div><div class="tv-eq">${sw(e, "sw sm")}${esc(eq(e).nome)}</div></div>`;
-        prox = `<div class="tv-next">
-        <div class="tv-nl"><span class="lbl">Pr\xF3ximo</span><span>${esc(D4.horarios[pj.slot] || "")}</span><span class="c">${esc(catById(D4, pj.categoria)?.nome)}</span></div>
-        ${mini(pc.a, false)}<div class="tv-nx">\xD7</div>${mini(pc.b, true)}</div>`;
-      } else prox = `<div class="tv-next none"><span class="lbl">\xDAltimo jogo desta quadra</span></div>`;
-      return `<div class="tv-q ${vivo ? "live" : ""}">
-      <div class="tv-qn">${esc(q.nome)}<span class="tv-cat">${esc(k?.nome)}</span><span class="tv-st">${vivo ? '<b class="pulse"></b>Em quadra' : esc(D4.horarios[j.slot] || "")}</span></div>
-      ${duplaCell(c.a, j.categoria, false, false)}
-      <div class="tv-score">${hasScore ? `${j.pa ?? 0}<span>\xD7</span>${j.pb ?? 0}` : '<span class="vs-x">\xD7</span>'}</div>
-      ${duplaCell(c.b, j.categoria, false, true)}
-      ${prox}
-    </div>`;
+    const sw = (id, c = "sw") => `<i class="${c}" style="--c:${esc(eq(id).cor)}"></i>`;
+    const nomeDupla2 = (eqId, k) => esc(D4.duplas?.[eqId]?.[k]) || `<span class="dim">Dupla ${esc(eq(eqId).nome)}</span>`;
+    const nomes2 = (eqId, k) => {
+      const n = D4.duplas?.[eqId]?.[k];
+      return n ? String(n).split(/\s*\/\s*|\s+e\s+/i).map((x) => `<span>${esc(x)}</span>`).join("") : `<span class="dim">Dupla ${esc(eq(eqId).nome)}</span>`;
     };
-    const confCard2 = (c) => {
-      const r = resultadoConfronto(D4, c);
-      const pills = D4.categorias.map((k) => {
-        const j = D4.jogos[jogoId(c.id, k.id)];
-        if (!j) return "";
-        let st = "p", col = "";
-        if (isFinal(j) && +j.pa !== +j.pb) {
-          st = "w";
-          col = eq(+j.pa > +j.pb ? c.a : c.b).cor;
-        } else if (j.status === "andamento") st = "l";
-        return `<i class="pill ${st}" style="--c:${esc(col)}" title="${esc(k.nome)}"></i>`;
-      }).join("");
-      const venc = r.vencedor && r.vencedor !== "empate" ? r.vencedor : null;
-      return `<div class="tv-conf ${r.status}">
-      <div class="tv-ct ${venc === c.a ? "win" : ""}">${sw(c.a)}<span>${esc(eq(c.a).nome)}</span></div>
-      <div class="tv-cs">${r.va}<span>\xD7</span>${r.vb}</div>
-      <div class="tv-ct r ${venc === c.b ? "win" : ""}"><span>${esc(eq(c.b).nome)}</span>${sw(c.b)}</div>
-      <div class="pills">${pills}</div>
-      <div class="tv-cfoot">${venc ? `<b>${esc(eq(venc).nome)} venceu${r.criterio === "games" ? " nos games" : r.criterio === "stb" ? ` no super tie-break ${r.stb.pa}\xD7${r.stb.pb}` : ""}</b>` : r.precisaStb ? '<b style="color:var(--amber)">\u{1F525} Super tie-break</b>' : `${r.fin}/${r.total} jogos`}<span>games ${r.ga}\u2013${r.gb}</span></div>
-    </div>`;
+    const resC = (c) => resultadoConfronto(D4, c);
+    const maioria = Math.floor(D4.categorias.length / 2) + 1;
+    const decisivo = (j) => {
+      const c = confById(D4, j.confronto);
+      if (!c) return false;
+      const r = resC(c);
+      return !r.vencedor && r.va === r.vb && r.fin === r.total - 1 && !isFinal(j);
+    };
+    const posAgora = Object.fromEntries(cls.map((r) => [r.equipe.id, r.pos]));
+    if (posAnt) {
+      const mudou = cls.some((r) => posAnt[r.equipe.id] !== r.pos);
+      if (mudou) {
+        setas = {};
+        for (const r of cls) {
+          const a = posAnt[r.equipe.id];
+          if (a != null && a !== r.pos) setas[r.equipe.id] = a > r.pos ? "sobe" : "desce";
+        }
+      }
+    }
+    posAnt = posAgora;
+    const finaisAgora = new Set(Object.entries(D4.jogos).filter(([, j]) => isFinal(j)).map(([id]) => id));
+    if (vistos && tv) {
+      for (const id of finaisAgora) if (!vistos.has(id)) filaComemora.push(id);
+    }
+    vistos = finaisAgora;
+    const pessoa = (eqId, k, right, win) => `<div class="qd-d ${right ? "r" : ""} ${win ? "win" : ""}"><div class="qd-n">${nomes2(eqId, k)}</div><div class="qd-e">${sw(eqId, "sw sm")}${esc(eq(eqId).nome)}</div></div>`;
+    const quadraCard = (q) => {
+      if (!q.atual) return `<div class="qd done"><div class="qd-q">${esc(q.nome)}</div><div class="qd-vazio">Jogos encerrados nesta quadra</div></div>`;
+      const [, j] = q.atual, c = confById(D4, j.confronto), k = catById(D4, j.categoria), vivo = j.status === "andamento", dec = decisivo(j);
+      const temPl = j.pa != null || j.pb != null, r = resC(c);
+      let prox = `<div class="qd-px none"><span class="qd-lbl">\xDAltimo jogo desta quadra</span></div>`;
+      if (q.prox) {
+        const [, pj] = q.prox, pc = confById(D4, pj.confronto);
+        prox = `<div class="qd-px ${vivo ? "chama" : ""}"><div class="qd-pl"><span class="qd-lbl">Pr\xF3ximo \xB7 prepare-se</span><span class="qd-ph">${esc(D4.horarios[pj.slot] || "")}</span><span class="qd-pc">${esc(catById(D4, pj.categoria)?.nome)}</span></div>
+        ${pessoa(pc.a, pj.categoria, false)}<div class="qd-x">\xD7</div>${pessoa(pc.b, pj.categoria, true)}</div>`;
+      }
+      return `<div class="qd ${vivo ? "live" : ""} ${dec ? "dec" : ""}">
+      <div class="qd-q">${esc(q.nome)}<small>${esc(k?.nome)}</small><span class="qd-st">${vivo ? '<b class="pulse"></b>Em quadra' : esc(D4.horarios[j.slot] || "")}</span></div>
+      <div class="qd-now">${dec ? `<div class="qd-dec">\u26A1 Jogo decisivo \xB7 confronto ${r.va}\xD7${r.vb}</div>` : ""}
+        ${pessoa(c.a, j.categoria, false)}<div class="qd-pl-s">${temPl ? `${j.pa ?? 0}<span>\xD7</span>${j.pb ?? 0}` : '<span class="vs">\xD7</span>'}</div>${pessoa(c.b, j.categoria, true)}</div>
+      ${prox}</div>`;
+    };
+    const cabo = (c) => {
+      const r = resC(c), A = eq(c.a), B = eq(c.b), venc = r.vencedor;
+      const passo = 50 / maioria, x = Math.max(0, Math.min(100, 50 + (r.vb - r.va) * passo));
+      const pos = venc ? venc === c.a ? 0 : 100 : x;
+      const quase = !venc && (r.va === maioria - 1 || r.vb === maioria - 1);
+      const selo = venc ? `<span class="cb-s ok">${esc(eq(venc).nome)} venceu${r.criterio === "games" ? " nos games" : r.criterio === "stb" ? " no super tie-break" : ""}</span>` : r.precisaStb ? '<span class="cb-s dec">\u{1F525} Super tie-break</span>' : r.va === r.vb && r.fin === r.total - 1 ? '<span class="cb-s dec">\u26A1 Jogo decisivo</span>' : quase ? `<span class="cb-s quase">${r.va === maioria - 1 && r.vb === maioria - 1 ? "As duas a 1 jogo da vit\xF3ria" : `${esc((r.va === maioria - 1 ? A : B).nome)} a 1 jogo da vit\xF3ria`}</span>` : `<span class="cb-s">${r.fin}/${r.total} jogos</span>`;
+      return `<div class="cb ${venc ? "fim" : ""}" style="--a:${esc(A.cor)};--b:${esc(B.cor)};--x:${pos}%">
+      <div class="cb-t"><span class="${venc === c.a ? "w" : ""}">${sw(c.a)}${esc(A.nome)}</span><b>${r.va}<i>\xD7</i>${r.vb}</b><span class="r ${venc === c.b ? "w" : ""}">${esc(B.nome)}${sw(c.b)}</span></div>
+      <div class="cb-corda"><div class="cb-l"></div><div class="cb-meta a"></div><div class="cb-meta b"></div><div class="cb-no"></div></div>
+      <div class="cb-f">${selo}<span class="muted">games ${r.ga}\u2013${r.gb}</span></div></div>`;
     };
     const lider = cls[0];
-    el.innerHTML = `<div class="tv ${tv ? "is-tv" : ""}">
-    <header class="tv-h">
+    const topo = `<header class="tv-h">
       ${logoHtml("lg-tv")}${D4.logoTorneio || D4.logoTorneioClaro ? `<span class="lg-torneio">${logoTorneioHtml(D4)}</span>` : ""}<div class="tv-title">${esc(D4.nome)}</div>
       <div class="tv-prog"><div class="tv-prog-t"><span>${acabou ? "Torneio encerrado" : "Rodada " + rod}</span><span>${fin}/${total} jogos</span></div><div class="bar"><i style="width:${total ? fin / total * 100 : 0}%"></i></div></div>
       <div class="tv-clock" id="tv-clock"></div>${(D4.patrocinadores || []).length ? `<div class="tv-patro"><small>Patroc\xEDnio</small>${D4.patrocinadores.map((x) => `<img src="${x.src}" alt="">`).join("")}</div>` : ""}${location.hash.endsWith("/tv") || !admin && !modoTV() ? "" : modoTV() ? '<button class="btn sm av-fs" id="tv-fs" title="Voltar ao normal (Esc)">\u2715 Sair do modo TV</button>' : '<button class="btn sm av-fs" id="tv-fs" title="Tela de TV dentro da aba \u2014 d\xE1 para transmitir e usar outras abas">\u{1F4FA} Modo TV</button>'}
-    </header>
-    <section class="tv-cls card-tv">
-      ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos vencidos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
-      <h2>Classifica\xE7\xE3o</h2>
-      <div class="tv-cls-h"><span></span><span></span><span title="Vit\xF3rias em confrontos">Conf.</span><span title="Vit\xF3rias em jogos">Jogos</span><span title="Saldo de games">Saldo</span></div>
-      ${cls.map((r) => `<div class="tv-cls-r ${r.pos === 1 && (lider.vc || lider.vj) ? "lead" : ""}"><span class="p">${r.pos === 1 && acabou && !r.empate ? "\u{1F3C6}" : r.pos + "\xBA"}${r.sorteio ? "\u{1F3B2}" : ""}</span><span class="n">${sw(r.equipe.id, "sw lg")}${esc(r.equipe.nome)}</span><span class="v">${r.vc}</span><span>${r.vj}</span><span>${r.saldo > 0 ? "+" : ""}${r.saldo}</span></div>`).join("")}
-      <p class="tv-crit">Conf. = confrontos vencidos \xB7 desempate: jogos vencidos \u203A saldo de games \u203A confronto direto</p>
-    </section>
-    <section class="tv-quadras card-tv">
-      <h2>${acabou ? "Quadras" : "Agora nas quadras"}</h2>
-      <div class="tv-qlist">${quadras.map(quadraRow).join("")}</div>
-    </section>
-    <section class="tv-confs card-tv">
-      <h2>Confrontos \xB7 rodada ${rod}</h2>
-      <div class="tv-clist">${confs.map(confCard2).join("")}</div>
-    </section>
+    </header>`;
+    el.innerHTML = `<div class="tv eqtv ${tv ? "is-tv" : ""}">
+    ${topo}
+    <section class="eq-q card-tv"><h2>${acabou ? "Quadras" : "Em quadra agora \xB7 e quem se prepara"}</h2><div class="qd-list">${quadras.map(quadraCard).join("")}</div></section>
+    <aside class="eq-side">
+      <section class="card-tv eq-cabo"><h2>Confrontos \xB7 rodada ${rod}</h2><div class="cb-list">${confs.map(cabo).join("")}</div></section>
+      <section class="card-tv eq-cls">
+        ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
+        <h2>Classifica\xE7\xE3o</h2>
+        <div class="ec-h"><span></span><span></span><span>Conf.</span><span>Jogos</span><span>Saldo</span></div>
+        ${cls.map((r) => `<div class="ec-r ${setas[r.equipe.id] || ""}"><span class="p">${r.pos === 1 && acabou && !r.empate ? "\u{1F3C6}" : r.pos + "\xBA"}${r.sorteio ? "\u{1F3B2}" : ""}</span><span class="n">${sw(r.equipe.id, "sw lg")}${esc(r.equipe.nome)}${setas[r.equipe.id] === "sobe" ? '<em class="up">\u25B2</em>' : setas[r.equipe.id] === "desce" ? '<em class="dn">\u25BC</em>' : ""}</span><span class="v">${r.vc}</span><span>${r.vj}</span><span>${r.saldo > 0 ? "+" : ""}${r.saldo}</span></div>`).join("")}
+      </section>
+    </aside>
     <footer class="tv-f">${ultimos.length ? `<span class="lbl">\xDAltimos resultados</span><div class="tick"><div class="tick-in" style="--n:${ultimos.length}">` + (tv ? [0, 1] : [0]).map(() => ultimos.map(([, j]) => {
       const c = confById(D4, j.confronto);
       const wa = +j.pa > +j.pb;
@@ -2698,6 +2816,32 @@ body.srt-on{overflow:hidden}
   </div>`;
     tick();
     document.getElementById("tv-fs")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("modotv", { detail: !modoTV() })));
+    if (tv) proximaComemoracao(D4);
+  }
+  function proximaComemoracao(D4) {
+    if (comemorando || !filaComemora.length) return;
+    const id = filaComemora.shift(), j = D4.jogos[id];
+    if (!j || !isFinal(j)) return proximaComemoracao(D4);
+    const c = confById(D4, j.confronto);
+    if (!c) return proximaComemoracao(D4);
+    const wa = +j.pa > +j.pb, w = equipeById(D4, wa ? c.a : c.b), k = catById(D4, j.categoria), r = resultadoConfronto(D4, c);
+    const fechou = r.vencedor && r.fin === r.total ? true : r.vencedor === (wa ? c.a : c.b) && (wa ? r.va : r.vb) === Math.floor(D4.categorias.length / 2) + 1;
+    const dupla2 = D4.duplas?.[w.id]?.[j.categoria] || "";
+    comemorando = true;
+    const f = document.createElement("div");
+    f.className = "comemora" + (fechou ? " big" : "");
+    f.style.setProperty("--c", w.cor);
+    f.innerHTML = `<div class="cm-in"><small>${esc(k?.nome || "")}</small><b>${esc(w.nome)} vence ${Math.max(+j.pa, +j.pb)}\xD7${Math.min(+j.pa, +j.pb)}</b><span>${esc(dupla2)}</span>
+    <em>${fechou ? `\u{1F3C6} ${esc(w.nome)} VENCE O CONFRONTO ${Math.max(r.va, r.vb)}\xD7${Math.min(r.va, r.vb)}` : `Confronto ${esc(equipeById(D4, c.a)?.nome)} ${r.va}\xD7${r.vb} ${esc(equipeById(D4, c.b)?.nome)}`}</em></div>`;
+    document.body.appendChild(f);
+    setTimeout(() => {
+      f.classList.add("sai");
+      setTimeout(() => {
+        f.remove();
+        comemorando = false;
+        proximaComemoracao(D4);
+      }, 600);
+    }, fechou ? 6500 : 4800);
   }
   function tick() {
     const c = document.getElementById("tv-clock");
@@ -3136,6 +3280,7 @@ body.srt-on{overflow:hidden}
     else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico", admin: authed });
     const pub = r.p === "confrontos" || r.p === "publico" && !modoTV();
     document.body.classList.toggle("pubmode", pub);
+    if (pub && r.p === "publico") $app.insertAdjacentHTML("afterbegin", `<nav class="gp-tabs eq2 av-tabs"><a href="${BASE}/" class="on">Ao vivo</a><a href="${BASE}/confrontos">Classifica\xE7\xE3o e confrontos</a></nav>`);
     if (pub) {
       $app.insertAdjacentHTML("beforeend", `<footer class="pub-foot"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos">Classifica\xE7\xE3o e confrontos</a><button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed ? `<a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV</a>` : ""}<a href="${BASE}/admin">\u{1F512} Organizador</a></footer>`);
       document.getElementById("pub-tema")?.addEventListener("click", (e) => {
@@ -4101,9 +4246,9 @@ ${k.nome}`);
   }
   var blocoKey = (ids) => [...ids].sort().join("+");
   function empatesPendentes(d, g) {
-    const cl = classificacaoGrupo(d, g), out = [], vistos = /* @__PURE__ */ new Set();
-    for (const r of cl) if (r.empate && !vistos.has(blocoKey(r.bloco))) {
-      vistos.add(blocoKey(r.bloco));
+    const cl = classificacaoGrupo(d, g), out = [], vistos2 = /* @__PURE__ */ new Set();
+    for (const r of cl) if (r.empate && !vistos2.has(blocoKey(r.bloco))) {
+      vistos2.add(blocoKey(r.bloco));
       out.push({ ids: r.bloco, posicoes: cl.filter((x) => r.bloco.includes(x.id)).map((x) => x.pos) });
     }
     return out;
