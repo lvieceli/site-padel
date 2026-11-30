@@ -825,6 +825,14 @@ body.srt-on{overflow:hidden}
 .srt-papel.ativo{transition:transform .28s cubic-bezier(.3,1.3,.5,1),width .34s ease,height .34s ease}
 .srt-papel.voando{transition:transform .34s cubic-bezier(.6,0,.4,1),width .34s ease,height .34s ease}
 .srt-in{transition:transform .3s ease}
+.srt-pos{width:100%;display:flex;flex-direction:column;gap:1em}
+.srt-pos-r{display:flex;align-items:center;gap:1em}
+.srt-pos-r>span{font-size:3em;font-weight:900;font-style:italic;color:#e2f536;width:2.2em;text-align:right}
+.srt-pos-r>div{flex:1;height:4.5em;border-radius:.6em;border:1px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:.6em;padding:0 1em;font-size:2em;font-weight:900;font-style:italic;text-transform:uppercase}
+.srt-pos-r>div.in{border:1px solid #e2f536;background:rgba(226,245,54,.08);animation:celIn .45s ease}
+.srt-pos-r i{width:.8em;height:.8em;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.stb-card{border-left:6px solid var(--amber)} .stb-card.ok{border-left-color:var(--lime)}
+.stb-card .score{width:64px;text-align:center;font-size:18px;font-weight:800}
 
 </style>
 <script>
@@ -2283,19 +2291,38 @@ body.srt-on{overflow:hidden}
     }
     const total = jogos2.length;
     const maioria = Math.floor(total / 2) + 1;
-    let vencedor = null;
-    if (va >= maioria) vencedor = c.a;
-    else if (vb >= maioria) vencedor = c.b;
-    else if (fin === total && total > 0) vencedor = va > vb ? c.a : vb > va ? c.b : "empate";
+    let vencedor = null, criterio = null, precisaStb = false;
+    if (va >= maioria) {
+      vencedor = c.a;
+      criterio = "jogos";
+    } else if (vb >= maioria) {
+      vencedor = c.b;
+      criterio = "jogos";
+    } else if (fin === total && total > 0) {
+      if (va !== vb) {
+        vencedor = va > vb ? c.a : c.b;
+        criterio = "jogos";
+      } else if (ga !== gb) {
+        vencedor = ga > gb ? c.a : c.b;
+        criterio = "games";
+      } else {
+        const s = c.stb;
+        precisaStb = true;
+        if (s && s.pa != null && s.pb != null && +s.pa !== +s.pb) {
+          vencedor = +s.pa > +s.pb ? c.a : c.b;
+          criterio = "stb";
+        }
+      }
+    }
     const emAndamento = jogos2.some((j) => j.status === "andamento");
-    const status = fin === total && total ? "finalizado" : fin > 0 || emAndamento ? "andamento" : "agendado";
-    return { va, vb, ga, gb, fin, total, vencedor, status };
+    const status = vencedor && fin === total ? "finalizado" : precisaStb ? "desempate" : fin > 0 || emAndamento ? "andamento" : "agendado";
+    return { va, vb, ga, gb, fin, total, vencedor, criterio, precisaStb, stb: c.stb || null, status };
   }
   function classificacao(d) {
     const t = {};
-    for (const e of d.equipes) t[e.id] = { equipe: e, vc: 0, emp: 0, dc: 0, cj: 0, vj: 0, dj: 0, gp: 0, gc: 0 };
-    for (const c of d.confrontos) {
-      const r = resultadoConfronto(d, c);
+    for (const e of d.equipes) t[e.id] = { equipe: e, vc: 0, dc: 0, cj: 0, vj: 0, dj: 0, gp: 0, gc: 0 };
+    const res = d.confrontos.map((c) => [c, resultadoConfronto(d, c)]);
+    for (const [c, r] of res) {
       const A = t[c.a], B = t[c.b];
       if (!A || !B) continue;
       A.vj += r.va;
@@ -2312,26 +2339,76 @@ body.srt-on{overflow:hidden}
       } else if (r.vencedor === c.b) {
         B.vc++;
         A.dc++;
-      } else if (r.vencedor === "empate") {
-        A.emp++;
-        B.emp++;
       }
       if (r.vencedor) {
         A.cj++;
         B.cj++;
       }
     }
-    const rows = Object.values(t).map((r) => ({ ...r, saldo: r.gp - r.gc }));
-    rows.sort((x, y) => y.vc - x.vc || y.vj - x.vj || y.saldo - x.saldo || y.gp - x.gp);
-    let pos = 0, prev = null;
-    rows.forEach((r, i) => {
-      const key = [r.vc, r.vj, r.saldo, r.gp].join("|");
-      if (key !== prev) pos = i + 1;
-      r.pos = pos;
-      prev = key;
-    });
-    return rows;
+    const rows = Object.values(t).map((r) => ({ ...r, saldo: r.gp - r.gc, emp: 0 }));
+    const base = (x) => [x.vc, x.vj, x.saldo];
+    const cmpVals = (a, b) => {
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i];
+      return 0;
+    };
+    const desempatar = (ids) => {
+      if (ids.length < 2) return [ids];
+      if (ids.length === 2) {
+        const [x, y] = ids, c = d.confrontos.find((k) => k.a === x && k.b === y || k.a === y && k.b === x);
+        const r = c && res.find(([k]) => k === c)[1];
+        if (r?.vencedor) return r.vencedor === x ? [[x], [y]] : [[y], [x]];
+        return [ids];
+      }
+      const m = Object.fromEntries(ids.map((id) => [id, [0, 0, 0]])), set = new Set(ids);
+      for (const [c, r] of res) {
+        if (!set.has(c.a) || !set.has(c.b)) continue;
+        if (r.vencedor === c.a) m[c.a][0]++;
+        else if (r.vencedor === c.b) m[c.b][0]++;
+        m[c.a][1] += r.va;
+        m[c.b][1] += r.vb;
+        m[c.a][2] += r.ga - r.gb;
+        m[c.b][2] += r.gb - r.ga;
+      }
+      const ord = [...ids].sort((x, y) => cmpVals(m[x], m[y]));
+      const grupos = [];
+      for (const id of ord) {
+        const g = grupos.at(-1);
+        if (g && cmpVals(m[g[0]], m[id]) === 0) g.push(id);
+        else grupos.push([id]);
+      }
+      if (grupos.length === 1) return [ids];
+      return grupos.flatMap((g) => desempatar(g));
+    };
+    rows.sort((x, y) => cmpVals(base(x), base(y)));
+    const blocos = [];
+    for (const r of rows) {
+      const g = blocos.at(-1);
+      if (g && cmpVals(base(g[0]), base(r)) === 0) g.push(r);
+      else blocos.push([r]);
+    }
+    const out = [];
+    let pos = 0;
+    const byId = Object.fromEntries(rows.map((r) => [r.equipe.id, r]));
+    for (const bl2 of blocos) {
+      for (const sub of desempatar(bl2.map((r) => r.equipe.id))) {
+        if (sub.length === 1) {
+          out.push({ ...byId[sub[0]], pos: ++pos });
+          continue;
+        }
+        const chave = [...sub].sort().join("+"), s = d.sorteiosClass?.[chave];
+        if (s && s.length === sub.length) s.forEach((id) => out.push({ ...byId[id], pos: ++pos, sorteio: true }));
+        else {
+          const p0 = pos + 1;
+          sub.forEach((id) => {
+            out.push({ ...byId[id], pos: p0, empate: chave });
+            pos++;
+          });
+        }
+      }
+    }
+    return out;
   }
+  var empatesClass = (d) => [...new Set(classificacao(d).filter((r) => r.empate).map((r) => r.empate))];
   function syncJogos(d) {
     const want = /* @__PURE__ */ new Set();
     const updates = {};
@@ -2535,7 +2612,7 @@ body.srt-on{overflow:hidden}
       <div class="tv-cs">${r.va}<span>\xD7</span>${r.vb}</div>
       <div class="tv-ct r ${venc === c.b ? "win" : ""}"><span>${esc(eq(c.b).nome)}</span>${sw(c.b)}</div>
       <div class="pills">${pills}</div>
-      <div class="tv-cfoot">${venc ? `<b>${esc(eq(venc).nome)} venceu</b>` : r.vencedor === "empate" ? "<b>Empate</b>" : `${r.fin}/${r.total} jogos`}<span>games ${r.ga}\u2013${r.gb}</span></div>
+      <div class="tv-cfoot">${venc ? `<b>${esc(eq(venc).nome)} venceu${r.criterio === "games" ? " nos games" : r.criterio === "stb" ? ` no super tie-break ${r.stb.pa}\xD7${r.stb.pb}` : ""}</b>` : r.precisaStb ? '<b style="color:var(--amber)">\u{1F525} Super tie-break</b>' : `${r.fin}/${r.total} jogos`}<span>games ${r.ga}\u2013${r.gb}</span></div>
     </div>`;
     };
     const lider = cls[0];
@@ -2549,7 +2626,7 @@ body.srt-on{overflow:hidden}
       ${acabou && lider ? `<div class="champ champ-eq"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${sw(lider.equipe.id, "sw lg")} ${esc(lider.equipe.nome)}</b><span>${lider.vc} confrontos vencidos \xB7 ${lider.vj} jogos \xB7 saldo ${lider.saldo > 0 ? "+" : ""}${lider.saldo}</span></div></div>` : ""}
       <h2>Classifica\xE7\xE3o</h2>
       <div class="tv-cls-h"><span></span><span></span><span title="Vit\xF3rias em confrontos">Conf.</span><span title="Vit\xF3rias em jogos">Jogos</span><span title="Saldo de games">Saldo</span></div>
-      ${cls.map((r) => `<div class="tv-cls-r ${r.pos === 1 && (lider.vc || lider.vj) ? "lead" : ""}"><span class="p">${r.pos === 1 && acabou ? "\u{1F3C6}" : r.pos + "\xBA"}</span><span class="n">${sw(r.equipe.id, "sw lg")}${esc(r.equipe.nome)}</span><span class="v">${r.vc}</span><span>${r.vj}</span><span>${r.saldo > 0 ? "+" : ""}${r.saldo}</span></div>`).join("")}
+      ${cls.map((r) => `<div class="tv-cls-r ${r.pos === 1 && (lider.vc || lider.vj) ? "lead" : ""}"><span class="p">${r.pos === 1 && acabou && !r.empate ? "\u{1F3C6}" : r.pos + "\xBA"}${r.sorteio ? "\u{1F3B2}" : ""}</span><span class="n">${sw(r.equipe.id, "sw lg")}${esc(r.equipe.nome)}</span><span class="v">${r.vc}</span><span>${r.vj}</span><span>${r.saldo > 0 ? "+" : ""}${r.saldo}</span></div>`).join("")}
       <p class="tv-crit">Conf. = confrontos vencidos \xB7 desempate: jogos vencidos, saldo de games</p>
     </section>
     <section class="tv-quadras card-tv">
@@ -2733,6 +2810,103 @@ body.srt-on{overflow:hidden}
       }
     });
   }
+  function animarOrdem({ nome: nome2, titulo, itens, pos0 = 1 }) {
+    return new Promise((resolve) => {
+      let iniciado = false, pular = false, acabou = false;
+      const el = document.createElement("div");
+      el.className = "srt srt-ordem";
+      el.innerHTML = `
+      <header class="srt-h">${logoHtml("lg-srt")}<div><small>${esc3(nome2 || "")}</small><h1>${esc3(titulo)}</h1></div><span class="srt-sp"></span><div class="srt-clock" id="srt-clock"></div></header>
+      <div class="srt-main">
+        <section class="srt-urna"><div class="srt-cat" id="srt-cat">Empate total</div>
+          <div class="srt-prog">${itens.map((e) => esc3(e.nome)).join(" \xB7 ")}</div><div class="srt-pilha" id="srt-pilha"></div></section>
+        <section class="srt-board-wrap"><div class="srt-pos">${itens.map((_, i) => `<div class="srt-pos-r"><span>${pos0 + i}\xBA</span><div id="srt-p-${i}"></div></div>`).join("")}</div></section>
+      </div>
+      <footer class="srt-f"><span class="muted small">Sorteio aleat\xF3rio e justo entre as equipes empatadas.</span><span class="srt-sp"></span>
+        <button class="btn" id="srt-cancel">Cancelar</button><button class="btn primary big" id="srt-go">\u25B6 Iniciar sorteio</button></footer>`;
+      document.body.appendChild(el);
+      document.body.classList.add("srt-on");
+      const $ = (id) => el.querySelector("#" + id);
+      const relogio = setInterval(() => {
+        const c = $("srt-clock");
+        if (c) c.textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }, 500);
+      const sleep = (ms) => new Promise((r) => setTimeout(r, pular ? 0 : ms));
+      const fechar = (ok) => {
+        clearInterval(relogio);
+        el.classList.add("saindo");
+        setTimeout(() => {
+          el.remove();
+          document.body.classList.remove("srt-on");
+        }, 250);
+        resolve(ok);
+      };
+      $("srt-cancel").onclick = () => {
+        if (iniciado && !acabou) {
+          pular = true;
+          return;
+        }
+        fechar(acabou);
+      };
+      $("srt-go").onclick = () => {
+        if (acabou) return fechar(true);
+        if (!iniciado) {
+          iniciado = true;
+          $("srt-go").textContent = "\u23E9 Pular anima\xE7\xE3o";
+          $("srt-cancel").style.display = "none";
+          rodar();
+        } else pular = true;
+      };
+      const pos = (p, x, y, rot = 0, s = 1) => {
+        p.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${s})`;
+      };
+      async function rodar() {
+        const r = $("srt-pilha").getBoundingClientRect(), W = Math.min(240, r.width * 0.45), H = W * 0.5;
+        const cx = r.left + r.width / 2 - W / 2, cy = r.top + r.height * 0.6 - H / 2;
+        const papeis = itens.map((e) => {
+          const p = document.createElement("div");
+          p.className = "srt-papel";
+          p.style.width = W + "px";
+          p.style.height = H + "px";
+          p.innerHTML = `<div class="srt-in"><div class="srt-verso"><span>?</span></div><div class="srt-frente" style="border-color:${esc3(e.cor)}"><b>${esc3(e.nome)}</b></div></div>`;
+          el.appendChild(p);
+          pos(p, cx, r.top - H - 40, rand(-20, 20));
+          return p;
+        });
+        await sleep(30);
+        const bagunca = () => papeis.forEach((p) => pos(p, cx + rand(-r.width * 0.3, r.width * 0.3), cy + rand(-r.height * 0.2, r.height * 0.25), rand(-35, 35)));
+        const fim = Date.now() + (pular ? 0 : 3e3);
+        bagunca();
+        while (Date.now() < fim && !pular) {
+          await sleep(180);
+          bagunca();
+        }
+        for (let i = 0; i < itens.length; i++) {
+          const p = papeis[i];
+          p.classList.add("ativo");
+          pos(p, r.left + r.width / 2 - W / 2, r.top + r.height * 0.15, 0, 1.4);
+          await sleep(600);
+          p.classList.add("aberto");
+          await sleep(1100);
+          const cel = $("srt-p-" + i), c = cel.getBoundingClientRect();
+          p.classList.add("voando");
+          p.style.width = c.width + "px";
+          p.style.height = c.height + "px";
+          pos(p, c.left, c.top);
+          await sleep(420);
+          cel.innerHTML = `<i style="background:${esc3(itens[i].cor)}"></i>${esc3(itens[i].nome)}`;
+          cel.classList.add("in");
+          p.remove();
+          await sleep(500);
+        }
+        acabou = true;
+        $("srt-cat").textContent = "\u{1F3B2} Desempate definido";
+        $("srt-cat").classList.add("pop");
+        $("srt-go").textContent = "Fechar";
+        el.classList.add("fim");
+      }
+    });
+  }
 
   // build/deploy-src/js/equipes/app.js
   var store = createStore("equipes", DEFAULT_DATA);
@@ -2885,9 +3059,9 @@ body.srt-on{overflow:hidden}
   }, true);
   function tabelaClassificacao() {
     const rows = classificacao(D);
-    return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Equipe</th><th class="num">Vit. confronto</th><th class="num">Empates</th><th class="num">Vit. jogos</th><th class="num">Saldo games</th><th class="num">Games pr\xF3</th></tr></thead><tbody>
-  ${rows.map((r) => `<tr><td class="pos">${r.pos}\xBA</td><td>${eqChip(r.equipe.id)}</td><td class="num"><b>${r.vc}</b></td><td class="num">${r.emp}</td><td class="num">${r.vj}</td><td class="num">${r.saldo > 0 ? "+" : ""}${r.saldo}</td><td class="num">${r.gp}</td></tr>`).join("")}
-  </tbody></table></div>`;
+    return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Equipe</th><th class="num">Vit. confronto</th><th class="num">Vit. jogos</th><th class="num">Saldo games</th><th class="num">Games pr\xF3</th></tr></thead><tbody>
+  ${rows.map((r) => `<tr><td class="pos">${r.pos}\xBA${r.sorteio ? ' <span title="Posi\xE7\xE3o definida por sorteio">\u{1F3B2}</span>' : r.empate ? ' <span class="small" style="color:var(--amber)" title="Empate total \u2014 aguardando sorteio">=</span>' : ""}</td><td>${eqChip(r.equipe.id)}</td><td class="num"><b>${r.vc}</b></td><td class="num">${r.vj}</td><td class="num">${r.saldo > 0 ? "+" : ""}${r.saldo}</td><td class="num">${r.gp}</td></tr>`).join("")}
+  </tbody></table></div><p class="muted small">Desempate: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A confronto direto (2 equipes) ou mini-classifica\xE7\xE3o entre as empatadas (3+) \u203A sorteio.</p>`;
   }
   function renderPublico() {
     var _a;
@@ -2908,7 +3082,13 @@ body.srt-on{overflow:hidden}
   function confCard(c) {
     const r = resultadoConfronto(D, c);
     return `<div class="card"><div class="conf-head">${eqChip(c.a)}<span class="spacer"></span><span class="conf-score">${r.va} \xD7 ${r.vb}</span><span class="spacer"></span>${eqChip(c.b)}</div>
-  <div class="row small muted" style="margin-top:6px">${badge(r.status)}<span>${r.fin}/${r.total} jogos</span><span class="spacer"></span><span>games ${r.ga}\u2013${r.gb}</span></div></div>`;
+  <div class="row small muted" style="margin-top:6px">${badge(r.status)}<span>${r.fin}/${r.total} jogos</span><span class="spacer"></span><span>games ${r.ga}\u2013${r.gb}</span></div>${notaCriterio(r)}</div>`;
+  }
+  function notaCriterio(r) {
+    if (r.criterio === "games") return `<div class="small" style="margin-top:4px">\u2696\uFE0F Empate em jogos \u2014 ${esc4(equipeById(D, r.vencedor)?.nome)} venceu no saldo de games</div>`;
+    if (r.criterio === "stb") return `<div class="small" style="margin-top:4px">\u{1F525} Decidido no super tie-break ${r.stb.pa}\xD7${r.stb.pb}${r.stb.cat ? ` (${esc4(catById(D, r.stb.cat)?.nome || "")})` : ""}</div>`;
+    if (r.precisaStb) return `<div class="small" style="margin-top:4px;color:var(--amber)">\u{1F525} Empate em jogos e em games \u2014 aguardando super tie-break</div>`;
+    return "";
   }
   function renderAdmin(tab) {
     if (!authed) return renderLogin();
@@ -2923,10 +3103,30 @@ body.srt-on{overflow:hidden}
     saveUi();
     const local = store.isLocal ? `<div class="card warn small">\u26A0\uFE0F <b>Modo local</b>: Firebase ainda n\xE3o configurado \u2014 os dados ficam s\xF3 neste navegador. Preencha <code>js/config.js</code> para usar online.</div>` : "";
     const n = conflitos(D).size;
-    $app.innerHTML = `${local}<div class="tabs">${ADMIN_TABS.map(([k, l]) => `<a href="${BASE}/admin/${k}" class="${k === tab ? "on" : ""}">${l}${k === "grade" && n ? ` <span class="badge" style="background:var(--bad-bg);color:var(--red)">${n}</span>` : ""}</a>`).join("")}</div><div id="tab"></div>`;
+    $app.innerHTML = `${local}${avisosDesempate()}<div class="tabs">${ADMIN_TABS.map(([k, l]) => `<a href="${BASE}/admin/${k}" class="${k === tab ? "on" : ""}">${l}${k === "grade" && n ? ` <span class="badge" style="background:var(--bad-bg);color:var(--red)">${n}</span>` : ""}</a>`).join("")}</div><div id="tab"></div>`;
     const el = document.getElementById("tab");
     ({ placares: tabPlacares, grade: tabGrade, confrontos: tabConfrontos, duplas: tabDuplas, equipes: tabEquipes, categorias: tabCategorias, config: tabConfig }[tab] || tabPlacares)(el);
   }
+  function avisosDesempate() {
+    let h = "";
+    for (const c of D.confrontos) {
+      const r = resultadoConfronto(D, c);
+      if (!r.precisaStb) continue;
+      const s = c.stb || {}, cat = s.cat || D.categorias[0]?.id, A = equipeById(D, c.a), B = equipeById(D, c.b);
+      const placarRuim = s.pa != null && s.pb != null && !stbValido(+s.pa, +s.pb);
+      h += `<div class="card stb-card ${r.vencedor ? "ok" : ""}"><div class="row"><b>\u{1F525} Super tie-break \xB7 Rodada ${c.rodada}: ${esc4(A?.nome)} \xD7 ${esc4(B?.nome)}</b><span class="muted small">${r.va}\xD7${r.vb} em jogos e ${r.ga}\xD7${r.gb} em games</span>${r.vencedor ? `<span class="badge b-finalizado">${esc4(equipeById(D, r.vencedor)?.nome)} venceu</span>` : ""}</div>
+      <div class="row" style="margin-top:8px"><label class="small">Quem joga: <select data-stb="${c.id}" data-k="cat">${D.categorias.map((k) => `<option value="${k.id}" ${k.id === cat ? "selected" : ""}>${esc4(k.nome)}</option>`).join("")}</select></label>
+        <button class="btn sm" data-act="stb-sortear-cat" data-id="${c.id}">\u{1F3B2} Sortear categoria</button><span class="spacer"></span>
+        <span class="small">${esc4(A?.nome)}</span><input type="number" min="0" class="score" value="${s.pa ?? ""}" data-stb="${c.id}" data-k="pa"><span class="muted">\xD7</span><input type="number" min="0" class="score" value="${s.pb ?? ""}" data-stb="${c.id}" data-k="pb"><span class="small">${esc4(B?.nome)}</span></div>
+      <div class="small muted" style="margin-top:4px">At\xE9 10 pontos, com 2 de diferen\xE7a (ex.: 10\xD78, 11\xD79, 12\xD710).${placarRuim ? ' <span style="color:var(--amber)">\u26A0 Esse placar n\xE3o fecha um super tie-break.</span>' : ""}</div></div>`;
+    }
+    for (const chave of empatesClass(D)) {
+      const ids = chave.split("+"), nomes = ids.map((id) => equipeById(D, id)?.nome).join(", ");
+      h += `<div class="card warn row"><span>\u{1F3B2} <b>Empate total na classifica\xE7\xE3o</b> entre ${esc4(nomes)} \u2014 nem o confronto direto nem os confrontos entre elas desempataram. Decide o sorteio.</span><span class="spacer"></span><button class="btn primary sm" data-act="sortear-class" data-chave="${chave}">\u{1F3B2} Sortear a ordem</button></div>`;
+    }
+    return h;
+  }
+  var stbValido = (a, b) => Math.max(a, b) >= 10 && Math.abs(a - b) >= 2 && (Math.max(a, b) === 10 || Math.abs(a - b) === 2);
   function renderLogin() {
     $app.innerHTML = `<div class="card login"><h1>\xC1rea do admin</h1><p class="muted small">Digite a senha para editar o torneio.</p>
   <form id="f-login" class="row"><input type="password" id="pw" placeholder="Senha" style="flex:1" autocomplete="current-password"><button class="btn primary">Entrar</button></form>
@@ -3230,6 +3430,10 @@ body.srt-on{overflow:hidden}
       return save(u, "Placar salvo");
     }
     if (ds.status) return save({ [`jogos.${ds.status}.status`]: t.value }, "Status salvo");
+    if (ds.stb) {
+      const v = ds.k === "cat" ? t.value : t.value === "" ? null : Math.max(0, parseInt(t.value, 10));
+      return save({ [`confrontos`]: D.confrontos.map((c) => c.id === ds.stb ? { ...c, stb: { ...c.stb || {}, cat: (c.stb || {}).cat || D.categorias[0]?.id, [ds.k]: v } } : c) }, ds.k === "cat" ? "Categoria do super tie-break salva" : "Super tie-break salvo");
+    }
     if (ds.cell) return assignCell(ds.cell, t.value);
     if (ds.slotHora != null) {
       const v = normHora(t.value);
@@ -3417,6 +3621,32 @@ Os jogos dela saem dos confrontos e da grade${n ? `, e as ${n} dupla(s) v\xE3o p
       }
       case "sortear":
         return sortear();
+      case "stb-sortear-cat": {
+        const a = new Uint32Array(1);
+        crypto.getRandomValues(a);
+        const k = D.categorias[a[0] % D.categorias.length];
+        alert(`\u{1F3B2} Categoria sorteada para o super tie-break:
+
+${k.nome}`);
+        return save({ confrontos: D.confrontos.map((c) => c.id === b.dataset.id ? { ...c, stb: { ...c.stb || {}, cat: k.id } } : c) }, `Super tie-break: ${k.nome}`);
+      }
+      case "sortear-class": {
+        const chave = b.dataset.chave, ids = chave.split("+");
+        const rnd = (n) => {
+          const x = new Uint32Array(1);
+          crypto.getRandomValues(x);
+          return x[0] % n;
+        };
+        const ordem = [...ids];
+        for (let x = ordem.length - 1; x > 0; x--) {
+          const y = rnd(x + 1);
+          [ordem[x], ordem[y]] = [ordem[y], ordem[x]];
+        }
+        const pos0 = classificacao(D).find((r) => r.empate === chave)?.pos || 1;
+        const ok = await animarOrdem({ nome: D.nome, titulo: "Sorteio de desempate", itens: ordem.map((id) => equipeById(D, id)), pos0 });
+        if (!ok) return toast("Sorteio cancelado");
+        return save({ [`sorteiosClass.${chave}`]: ordem }, "Sorteio de desempate salvo");
+      }
       case "add-eq": {
         const id = uid("e");
         const d = {};
