@@ -1057,6 +1057,7 @@ body.srt-on{overflow:hidden}
 .jg-cat{font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px;background:var(--line);white-space:nowrap}.jg-cat.esp{background:var(--warn-bg);color:var(--amber)}
 .jg-st{font-size:12px;font-weight:800;color:var(--amber)}.jg-row.pago .jg-st{color:var(--green,#4caf50)}
 .jg-row.pago .jg-nome{text-decoration:none}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
 
 </style>
 <script>
@@ -3869,7 +3870,7 @@ body.srt-on{overflow:hidden}
       <p class="muted small" style="margin:4px 0 0">Cada equipe recebe 1 dupla de cada categoria, sorteada de forma aleat\xF3ria (embaralhamento criptogr\xE1fico do navegador). A anima\xE7\xE3o mostra categoria por categoria \u2014 ideal para filmar.</p>
       ${sorteado ? `<p class="small" style="margin:6px 0 0">\u2705 Sorteio realizado em <b>${new Date(sorteado).toLocaleString("pt-BR")}</b>.</p>` : ""}
       ${pend.length ? `<p class="small" style="margin:6px 0 0;color:var(--amber)">\u26A0 Antes do sorteio, acerte em <a href="${BASE}/admin/duplas">3. Duplas</a>: ${pend.map((k) => `${esc4(k.nome)} (${lista(k.id).length}/${t})`).join(", ")}.</p>` : ""}</div>
-    <span class="spacer"></span><button class="btn primary big" data-act="sortear" ${pend.length || t < 2 ? "disabled" : ""}>${sorteado ? "\u{1F3B2} Sortear novamente" : "\u{1F3B2} Iniciar sorteio"}</button></div>
+    <span class="spacer"></span>${sorteado || D.equipes.some((e) => D.categorias.some((k) => dupla(e.id, k.id))) ? '<button class="btn danger" data-act="desfazer-sorteio">\u21BA Desfazer sorteio</button>' : ""}<button class="btn primary big" data-act="sortear" ${pend.length || t < 2 ? "disabled" : ""}>${sorteado ? "\u{1F3B2} Sortear novamente" : "\u{1F3B2} Iniciar sorteio"}</button></div>
   ${pubControle(2)}
   <div class="card row"><span class="muted small">Nome e cor das equipes. Depois do sorteio, d\xE1 para ajustar uma dupla manualmente no campo dela.</span><span class="spacer"></span><button class="btn sm" data-act="add-eq">+ Equipe</button></div>
   <div class="grid2">${D.equipes.map((e, i) => `<div class="card">
@@ -4188,6 +4189,13 @@ Os jogos dela saem dos confrontos e da grade${n ? `, e as ${n} dupla(s) v\xE3o p
       }
       case "sortear":
         return sortear();
+      case "desfazer-sorteio": {
+        const comPlacar = Object.values(D.jogos).some((j) => j.pa != null || j.pb != null);
+        if (!confirm("Desfazer o sorteio?\n\nTodas as equipes ficam sem duplas (as duplas continuam inscritas nas categorias, na aba 3)." + (pubEquipes() ? "\n\nAs equipes e a grade tamb\xE9m deixam de aparecer para o p\xFAblico." : "") + (comPlacar ? '\n\n\u26A0 J\xE1 existem placares lan\xE7ados \u2014 eles continuam l\xE1; use "Zerar placares" em Configura\xE7\xF5es se for o caso.' : ""))) return;
+        const u = { sorteio: null, "publicar.equipes": null, "publicar.grade": null };
+        D.equipes.forEach((e2) => D.categorias.forEach((k) => u[`duplas.${e2.id}.${k.id}`] = ""));
+        return save(u, "Sorteio desfeito \u2014 equipes vazias");
+      }
       case "logo-del": {
         if (!confirm("Remover esta logo?")) return;
         if (b.dataset.tipo === "torneio" || b.dataset.tipo === "torneioClaro") return save({ [b.dataset.tipo === "torneio" ? "logoTorneio" : "logoTorneioClaro"]: null }, "Logo removida");
