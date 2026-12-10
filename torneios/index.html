@@ -1029,6 +1029,35 @@ body.srt-on{overflow:hidden}
 .ag-qn{font-size:1.15em}
 .ag-q .qd-pl-s{font-size:1.45em}
 
+/* ---- divulgação por etapas + inscritos/equipes públicos ---- */
+.gp-tabs.pub-n1{grid-template-columns:1fr}.gp-tabs.pub-n2{grid-template-columns:repeat(2,1fr)}.gp-tabs.pub-n3{grid-template-columns:repeat(3,1fr)}.gp-tabs.pub-n4{grid-template-columns:repeat(4,1fr)}
+.pub-aviso{border-left:4px solid var(--lime);font-size:15px}
+.pub-prev a{color:inherit;text-decoration:underline}
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ins-card{margin:0}.ins-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.ins-l{margin:0;padding-left:22px}.ins-l li{padding:5px 0;border-bottom:1px dashed var(--line)}.ins-l li:last-child{border:0}
+.eqp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.eqp-card{margin:0;border-top:6px solid var(--eqc)}.eqp-h{display:flex;align-items:center;gap:8px;font-size:18px;margin-bottom:8px}
+.eqp-h .sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
+.eqp-t{width:100%}.eqp-t td{padding:5px 4px;border-bottom:1px solid var(--line)}.eqp-t td:first-child{width:96px;white-space:nowrap}
+/* controle de publicação (admin) */
+.pub-ctrl{border-left:4px solid var(--lime)}
+.pub-link{flex:1;min-width:200px;max-width:420px;font-size:12px}
+.pub-etapa{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}
+.pub-num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);flex:none}
+.pub-etapa.ok .pub-num{background:var(--lime);color:#14235c}
+/* jogadores & pagamentos */
+.jg-top .jg-tot{min-width:220px}.jg-bar{height:8px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}.jg-bar i{display:block;height:100%;background:var(--lime)}
+#jg-busca{min-width:180px}
+.jg-gh{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.jg-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer;flex-wrap:wrap}
+.jg-row:last-child{border:0}.jg-row:hover{background:color-mix(in srgb,var(--lime) 8%,transparent)}
+.jg-row input{width:22px;height:22px;accent-color:#7ab317;flex:none}
+.jg-nome{font-weight:700;min-width:180px}.jg-info{flex:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.jg-cat{font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px;background:var(--line);white-space:nowrap}.jg-cat.esp{background:var(--warn-bg);color:var(--amber)}
+.jg-st{font-size:12px;font-weight:800;color:var(--amber)}.jg-row.pago .jg-st{color:var(--green,#4caf50)}
+.jg-row.pago .jg-nome{text-decoration:none}
+
 </style>
 <script>
   // tema salvo (claro/escuro); se não houver, segue o sistema
@@ -1271,6 +1300,72 @@ body.srt-on{overflow:hidden}
     }
     const fb = await firebase();
     await fb.fs.deleteDoc(fb.fs.doc(fb.db, "torneios", docId));
+  }
+  var deepMerge = (a, b) => {
+    for (const [k, v] of Object.entries(b)) {
+      if (v && typeof v === "object" && !Array.isArray(v)) a[k] = deepMerge(a[k] && typeof a[k] === "object" ? a[k] : {}, v);
+      else a[k] = v;
+    }
+    return a;
+  };
+  function createPrivado(nome2) {
+    const LKEY = "privado:" + nome2;
+    let cur = {}, listeners = [], started = false, fb = null, ref = null;
+    const emit = (d) => {
+      cur = d || {};
+      listeners.forEach((cb) => cb(cur));
+    };
+    return {
+      get: () => cur,
+      subscribe(cb) {
+        listeners.push(cb);
+      },
+      async start() {
+        if (started) return;
+        started = true;
+        if (isLocal) {
+          try {
+            cur = JSON.parse(localStorage.getItem(LKEY) || "{}");
+          } catch (e) {
+          }
+          window.addEventListener("storage", (e) => {
+            if (e.key === LKEY) {
+              try {
+                emit(JSON.parse(e.newValue || "{}"));
+              } catch (x) {
+              }
+            }
+          });
+          emit(cur);
+          return;
+        }
+        fb = await firebase();
+        ref = fb.fs.doc(fb.db, "privado", nome2);
+        fb.fs.onSnapshot(ref, (s) => emit(s.exists() ? s.data() : {}), (err) => {
+          console.error("privado", err);
+          emit({ __erro: err.code || err.message });
+        });
+      },
+      stop() {
+        started = false;
+      },
+      async set(obj) {
+        if (isLocal) {
+          const d = deepMerge(clone(cur), obj);
+          try {
+            localStorage.setItem(LKEY, JSON.stringify(d));
+          } catch (e) {
+          }
+          emit(d);
+          return;
+        }
+        emit(deepMerge(clone(cur), obj));
+        fb.fs.setDoc(ref, obj, { merge: true }).catch((e) => {
+          console.error(e);
+          alert("Erro ao salvar: " + e.message);
+        });
+      }
+    };
   }
 
   // build/deploy-src/js/equipes/default-data.js
@@ -3156,6 +3251,7 @@ body.srt-on{overflow:hidden}
 
   // build/deploy-src/js/equipes/app.js
   var store = createStore("equipes", DEFAULT_DATA);
+  var privado = createPrivado("equipes-" + store.docId);
   var BASE = "#/equipes";
   var ACTIVE = false;
   var on = (tgt, ev, fn, opt2) => tgt.addEventListener(ev, (e) => {
@@ -3277,10 +3373,11 @@ body.srt-on{overflow:hidden}
     ["config", "1. Configura\xE7\xF5es"],
     ["categorias", "2. Categorias"],
     ["duplas", "3. Duplas"],
-    ["equipes", "4. Equipes & sorteio"],
-    ["confrontos", "5. Confrontos"],
-    ["grade", "6. Grade de hor\xE1rios"],
-    ["placares", "7. Placares"]
+    ["jogadores", "4. Jogadores & pagamentos"],
+    ["equipes", "5. Equipes & sorteio"],
+    ["confrontos", "6. Confrontos"],
+    ["grade", "7. Grade de hor\xE1rios"],
+    ["placares", "8. Placares"]
   ];
   function route() {
     const h = location.hash.replace(/^#\/?equipes\/?/, "");
@@ -3318,14 +3415,21 @@ body.srt-on{overflow:hidden}
     $nav.innerHTML = `<a href="#/">\u2190 Torneios</a><a href="${BASE}/" class="${r.p === "publico" ? "on" : ""}">Ao vivo</a><a href="${BASE}/confrontos" class="${r.p === "confrontos" ? "on" : ""}">Confrontos</a><a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV \u2197</a><a href="${BASE}/admin" class="${r.p === "admin" ? "on" : ""}">Admin</a>`;
     const y = window.scrollY;
     document.body.classList.toggle("tvmode", r.p === "tv" || modoTV() && r.p === "publico");
+    const vEq = pubEquipes() || authed, vGr = pubGrade() || authed;
+    let pg = r.p;
+    if (pg === "publico" && !vGr) pg = vEq ? "times" : "inscritos";
+    if (pg === "confrontos" && !vGr) pg = vEq ? "times" : "inscritos";
+    if (pg === "times" && !vEq) pg = "inscritos";
     if (r.p === "admin") renderAdmin(r.sub || ui.tab || "placares");
-    else if (r.p === "confrontos") renderPublico();
+    else if (pg === "inscritos") renderInscritos();
+    else if (pg === "times") renderTimes();
+    else if (pg === "confrontos") renderPublico();
     else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico", admin: authed });
-    const pub = r.p === "confrontos" || r.p === "publico" && !modoTV();
+    const pub = ["confrontos", "inscritos", "times"].includes(pg) || pg === "publico" && !modoTV();
     document.body.classList.toggle("pubmode", pub);
-    if (pub && r.p === "publico") $app.insertAdjacentHTML("afterbegin", `<nav class="gp-tabs eq2 av-tabs"><a href="${BASE}/" class="on">Ao vivo</a><a href="${BASE}/confrontos">Classifica\xE7\xE3o e confrontos</a></nav>`);
+    if (pub && pg === "publico") $app.insertAdjacentHTML("afterbegin", pubNav("publico", "av-tabs"));
     if (pub) {
-      $app.insertAdjacentHTML("beforeend", `<footer class="pub-foot"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos">Classifica\xE7\xE3o e confrontos</a><button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed ? `<a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV</a>` : ""}<a href="${BASE}/admin">\u{1F512} Organizador</a></footer>`);
+      $app.insertAdjacentHTML("beforeend", `<footer class="pub-foot">${pubLinks().map(([k, h, l]) => `<a href="${h}">${l}</a>`).join("")}<button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed ? `<a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV</a>` : ""}<a href="${BASE}/admin">\u{1F512} Organizador</a></footer>`);
       document.getElementById("pub-tema")?.addEventListener("click", (e) => {
         document.getElementById("tema-btn")?.click();
         e.currentTarget.textContent = document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro";
@@ -3369,10 +3473,10 @@ body.srt-on{overflow:hidden}
     const cls = classificacao(D), tot = Object.keys(D.jogos).length, fin = Object.values(D.jogos).filter(isFinal).length;
     const camp = tot && fin === tot ? cls[0] : null;
     $app.innerHTML = `
-    <div class="gp-h ${D.logoTorneio || D.logoTorneioClaro ? "com-logo" : ""}"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt">${D.logoTorneio || D.logoTorneioClaro ? `<div class="lg-torneio-pub">${logoTorneioHtml(D)}</div>` : ""}<h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div><div class="gp-info"><div>${fin}/${tot} jogos</div></div></div>
+    ${pubHeader(`${fin}/${tot} jogos`)}
     ${camp ? `<div class="champ champ-pub"><div class="champ-ic">\u{1F3C6}</div><div class="champ-t"><small>Equipe campe\xE3</small><b>${esc4(camp.equipe.nome)}</b><span>${camp.vc} confrontos vencidos \xB7 ${camp.vj} jogos \xB7 saldo ${camp.saldo > 0 ? "+" : ""}${camp.saldo}</span></div></div>` : ""}
     ${patroBand(D)}
-    <nav class="gp-tabs eq2"><a href="${BASE}/">Ao vivo</a><a href="${BASE}/confrontos" class="on">Classifica\xE7\xE3o e confrontos</a></nav>
+    ${pubNav("confrontos")}${previa(pubGrade(), "A grade e os resultados")}
     <h2 class="sec-t">Classifica\xE7\xE3o</h2><p class="muted small">Crit\xE9rios: vit\xF3rias em confrontos \u203A vit\xF3rias em jogos \u203A saldo de games \u203A confronto direto \u203A sorteio</p>
     ${tabelaClassificacao()}
     <h2 class="sec-t">Confrontos</h2>
@@ -3390,6 +3494,126 @@ body.srt-on{overflow:hidden}
     if (r.precisaStb) return `<div class="small" style="margin-top:4px;color:var(--amber)">\u{1F525} Empate em jogos e em games \u2014 aguardando super tie-break</div>`;
     return "";
   }
+  var pubEquipes = () => !!(D.publicar?.equipes || D.publicar?.grade);
+  var pubGrade = () => !!D.publicar?.grade;
+  function pubLinks() {
+    const l = [["inscritos", `${BASE}/inscritos`, "Inscritos"]];
+    if (pubEquipes() || authed) l.push(["times", `${BASE}/times`, "Equipes"]);
+    if (pubGrade() || authed) l.push(["publico", `${BASE}/`, "Ao vivo"], ["confrontos", `${BASE}/confrontos`, "Classifica\xE7\xE3o"]);
+    return l;
+  }
+  function pubNav(on3, cls = "") {
+    const l = pubLinks();
+    return `<nav class="gp-tabs pub-n${l.length} ${cls}">${l.map(([k, h, t]) => `<a href="${h}" class="${k === on3 ? "on" : ""}">${t}</a>`).join("")}</nav>`;
+  }
+  var previa = (liberado, oque) => authed && !liberado ? `<div class="card warn small pub-prev">\u{1F441} <b>Pr\xE9via do organizador</b> \u2014 ${oque} ainda <b>n\xE3o</b> aparece${oque.endsWith("s") ? "m" : ""} para o p\xFAblico. Libere em <a href="${BASE}/admin/config">Configura\xE7\xF5es \u203A P\xE1gina p\xFAblica</a>.</div>` : "";
+  function pubHeader(info = "") {
+    return `<div class="gp-h ${D.logoTorneio || D.logoTorneioClaro ? "com-logo" : ""}"><div class="gp-ic">${logoHtml("lg-pub")}</div><div class="gp-tt">${D.logoTorneio || D.logoTorneioClaro ? `<div class="lg-torneio-pub">${logoTorneioHtml(D)}</div>` : ""}<h1>${esc4(D.nome)}</h1><div class="gp-chips"><span>Padel Joa\xE7aba</span><span>Joa\xE7aba/SC</span><span>Por equipes</span></div></div>${info ? `<div class="gp-info"><div>${info}</div></div>` : ""}</div>`;
+  }
+  function renderInscritos() {
+    const tot = D.categorias.reduce((n, k) => n + lista(k.id).length, 0);
+    const esp = lista("espera");
+    $app.innerHTML = `${pubHeader(`${tot} duplas`)}${patroBand(D)}${pubNav("inscritos")}
+    ${!pubEquipes() ? `<div class="card pub-aviso">\u{1F3B2} As duplas ser\xE3o distribu\xEDdas nas equipes por <b>sorteio</b>. As equipes aparecem aqui assim que forem divulgadas.</div>` : ""}
+    <div class="ins-grid">${D.categorias.map((k) => `<div class="card ins-card"><div class="ins-h"><b>${esc4(k.nome)}</b><span class="muted small">${lista(k.id).length} dupla(s)</span></div>
+      <ol class="ins-l">${lista(k.id).map((p) => `<li>${esc4(p.nome)}</li>`).join("") || '<li class="muted">\u2014</li>'}</ol></div>`).join("")}
+    ${esp.length ? `<div class="card ins-card"><div class="ins-h"><b>\u23F3 Lista de espera</b><span class="muted small">${esp.length}</span></div><ol class="ins-l">${esp.map((p) => `<li>${esc4(p.nome)}</li>`).join("")}</ol></div>` : ""}</div>`;
+  }
+  function renderTimes() {
+    $app.innerHTML = `${pubHeader(`${D.equipes.length} equipes`)}${patroBand(D)}${pubNav("times")}${previa(pubEquipes(), "As equipes")}
+    ${!pubGrade() ? `<div class="card pub-aviso">\u{1F552} A grade com os hor\xE1rios dos jogos ser\xE1 divulgada em breve.</div>` : ""}
+    <div class="eqp-grid">${D.equipes.map((e) => `<div class="card eqp-card" style="--eqc:${esc4(e.cor)}"><div class="eqp-h"><span class="sw" style="background:${esc4(e.cor)}"></span><b>${esc4(e.nome)}</b></div>
+      <table class="eqp-t"><tbody>${D.categorias.map((k) => `<tr><td class="muted small">${esc4(k.nome)}</td><td>${esc4(dupla(e.id, k.id)) || '<span class="muted">\u2014</span>'}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+  }
+  function pubControle(so) {
+    const link = location.origin + location.pathname + "#/equipes/inscritos";
+    const etapa = (n, titulo, ativo, txt, btn) => `<div class="pub-etapa ${ativo ? "ok" : ""}"><span class="pub-num">${ativo ? "\u2713" : n}</span><div><b>${titulo}</b><div class="small muted">${txt}</div></div><span class="spacer"></span>${btn}</div>`;
+    const sorteado = !!D.sorteio?.em || D.equipes.every((e) => D.categorias.every((k) => dupla(e.id, k.id)));
+    const semGrade = Object.values(D.jogos).filter((j) => j.slot == null || j.quadra == null).length;
+    const b = (k, v, l, cls = "", dis = false) => `<button class="btn sm ${cls}" data-act="pub-set" data-k="${k}" data-v="${v}" ${dis ? "disabled" : ""}>${l}</button>`;
+    const et = [
+      etapa(1, "Inscritos por categoria", true, "Sempre vis\xEDvel no link p\xFAblico.", ""),
+      etapa(2, "Equipes", pubEquipes(), pubEquipes() ? "Vis\xEDvel para o p\xFAblico." : sorteado ? "Sorteio feito \u2014 pronto para liberar." : "Fa\xE7a o sorteio antes de liberar.", pubEquipes() ? pubGrade() ? "" : b("equipes", 0, "Ocultar") : b("equipes", 1, "\u{1F4E2} Liberar equipes", "primary", !sorteado)),
+      etapa(3, "Grade de jogos, ao vivo e classifica\xE7\xE3o", pubGrade(), pubGrade() ? "Vis\xEDvel para o p\xFAblico." : semGrade ? `${semGrade} jogo(s) ainda sem hor\xE1rio/quadra.` : "Ajuste a grade e libere quando estiver pronta.", pubGrade() ? b("grade", 0, "Ocultar") : b("grade", 1, "\u{1F4E2} Liberar grade", "primary", !pubEquipes()))
+    ];
+    const mostra = so ? et.slice(so - 1, so) : et;
+    return `<div class="card pub-ctrl"><div class="row"><h3 style="margin:0">\u{1F4E2} P\xE1gina p\xFAblica</h3><span class="spacer"></span>${so ? "" : `<input type="text" readonly value="${esc4(link)}" class="pub-link" onclick="this.select()"><button class="btn sm" data-act="pub-copiar" data-link="${esc4(link)}">Copiar link</button><a class="btn sm" href="${BASE}/inscritos" target="_blank">Ver \u2197</a>`}</div>
+    ${so ? "" : '<p class="muted small" style="margin:6px 0 0">Mande este link para os participantes. O que aparece nele \xE9 liberado em etapas:</p>'}${mostra.join("")}</div>`;
+  }
+  var normNome = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  var SEP_DUPLA = /\s*(?:\/|\||&|\+|\s[-–]\s|\s+e\s+)\s*/i;
+  function separaDupla(nome2) {
+    const p = String(nome2 || "").split(SEP_DUPLA).map((x) => x.trim()).filter(Boolean);
+    return p.length ? p : [];
+  }
+  var sexoCat = (k) => /fem/i.test(k?.nome || "") ? "F" : /masc/i.test(k?.nome || "") ? "M" : "";
+  function jogadores() {
+    const m = /* @__PURE__ */ new Map();
+    const add = (nome2, cat, parceiro, duplaNome) => {
+      const key = normNome(nome2);
+      if (!key) return;
+      let p = m.get(key);
+      if (!p) m.set(key, p = { key, nome: nome2, ins: [] });
+      p.ins.push({ cat, parceiro, duplaNome });
+    };
+    const todas = [...D.categorias.map((k) => [k.id, lista(k.id)]), ["espera", lista("espera")]];
+    for (const [cat, l] of todas) for (const d of l) {
+      const js = separaDupla(d.nome);
+      js.forEach((j, i) => add(j, cat, js.filter((_, x) => x !== i).join(" / "), js.length < 2 ? d.nome : ""));
+    }
+    const out = [...m.values()];
+    for (const p of out) {
+      const sx = new Set(p.ins.map((i) => sexoCat(catById(D, i.cat))).filter(Boolean));
+      p.sexo = sx.size === 1 ? [...sx][0] : sx.size ? "X" : "";
+      p.soEspera = p.ins.every((i) => i.cat === "espera");
+    }
+    return out.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base", numeric: true }));
+  }
+  function tabJogadores(el) {
+    privado.start();
+    const pv = privado.get(), pagos = pv.pagos || {};
+    if (pv.__erro) {
+      el.innerHTML = `<div class="card warn"><b>N\xE3o consegui abrir os pagamentos (${esc4(pv.__erro)}).</b><p class="small">Os pagamentos ficam num lugar separado que s\xF3 o organizador l\xEA. Falta atualizar as <b>regras do Firestore</b> no Console do Firebase (Firestore Database \u203A Regras) com a vers\xE3o nova que te mandei e publicar. Depois recarregue esta p\xE1gina.</p></div>`;
+      privado.stop();
+      return;
+    }
+    const js = jogadores(), modo = ui.jgModo || "sexo", filtro = ui.jgFiltro || "todos";
+    const nPagos = js.filter((p) => pagos[p.key]).length, nIns = js.filter((p) => !p.soEspera).length, nPagosIns = js.filter((p) => !p.soEspera && pagos[p.key]).length;
+    const passa = (p) => filtro === "todos" || (filtro === "pagos" ? !!pagos[p.key] : !pagos[p.key]);
+    const catNome3 = (id) => id === "espera" ? "Espera" : catById(D, id)?.nome || "?";
+    const row = (p, cat) => {
+      const ins = cat ? p.ins.filter((i) => i.cat === cat) : p.ins;
+      const info = ins.map((i) => `<span class="jg-cat ${i.cat === "espera" ? "esp" : ""}">${esc4(catNome3(i.cat))}</span>${i.parceiro ? `<span class="muted small">com ${esc4(i.parceiro)}</span>` : i.duplaNome ? `<span class="small" style="color:var(--amber)" title="N\xE3o consegui separar os dois nomes. Use / entre eles na aba Duplas.">\u26A0 dupla: ${esc4(i.duplaNome)}</span>` : ""}`).join(" ");
+      const outras = cat ? p.ins.filter((i) => i.cat !== cat).map((i) => catNome3(i.cat)) : [];
+      return `<label class="jg-row ${pagos[p.key] ? "pago" : ""}" data-busca="${esc4(p.key)}"><input type="checkbox" data-pago="${esc4(p.key)}" ${pagos[p.key] ? "checked" : ""}><span class="jg-nome">${esc4(p.nome)}</span><span class="jg-info">${info}${outras.length ? ` <span class="muted small">\xB7 tamb\xE9m em ${esc4(outras.join(", "))}</span>` : ""}</span><span class="jg-st">${pagos[p.key] ? "Pago" : "Pendente"}</span></label>`;
+    };
+    let grupos;
+    if (modo === "cat") grupos = [...D.categorias.map((k) => [k.nome, k.id]), ["\u23F3 Lista de espera", "espera"]].map(([t, id]) => [t, js.filter((p) => p.ins.some((i) => i.cat === id)), id]);
+    else grupos = [["Masculino", js.filter((p) => !p.soEspera && p.sexo === "M")], ["Feminino", js.filter((p) => !p.soEspera && p.sexo === "F")], ["Masculino e feminino", js.filter((p) => !p.soEspera && p.sexo === "X")], ["Outras categorias", js.filter((p) => !p.soEspera && !p.sexo)], ["\u23F3 S\xF3 na lista de espera", js.filter((p) => p.soEspera)]];
+    grupos = grupos.filter(([, l]) => l.length);
+    const opt2 = (k, v, l, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`;
+    el.innerHTML = `<div class="card jg-top"><div class="row">
+      <div class="jg-tot"><b>${nPagosIns}</b> de <b>${nIns}</b> inscritos pagaram<div class="jg-bar"><i style="width:${nIns ? (100 * nPagosIns / nIns).toFixed(1) : 0}%"></i></div></div>
+      <span class="spacer"></span>
+      <select data-ui="jgModo">${opt2("m", "sexo", "Masculino / Feminino", modo)}${opt2("m", "cat", "Por categoria", modo)}</select>
+      <select data-ui="jgFiltro">${opt2("f", "todos", "Todos", filtro)}${opt2("f", "pendentes", "S\xF3 pendentes", filtro)}${opt2("f", "pagos", "S\xF3 pagos", filtro)}</select>
+      <input type="search" id="jg-busca" data-ui="jgBusca" placeholder="\u{1F50D} Buscar nome" value="${esc4(ui.jgBusca || "")}">
+    </div><p class="muted small" style="margin:8px 0 0">Lista montada a partir das duplas da aba 3 (nomes separados por \u201C/\u201D). Cada atleta tem um \xFAnico \u2713 de pagamento, mesmo jogando mais de uma categoria. S\xF3 o organizador v\xEA esta lista.</p></div>
+    ${grupos.map(([t, l, cat]) => {
+      const vis = l.filter(passa);
+      return `<div class="card jg-grupo"><div class="row jg-gh"><b>${esc4(t)}</b><span class="muted small">${l.filter((p) => pagos[p.key]).length}/${l.length} pagos</span></div>${vis.map((p) => row(p, cat)).join("") || '<div class="muted small" style="padding:6px 0">Ningu\xE9m neste filtro.</div>'}</div>`;
+    }).join("") || '<div class="card muted">Nenhuma dupla inscrita ainda \u2014 cadastre na aba 3. Duplas.</div>'}`;
+    filtraBusca();
+  }
+  function filtraBusca() {
+    const q = normNome(ui.jgBusca || "");
+    document.querySelectorAll(".jg-row").forEach((r) => {
+      r.style.display = !q || r.dataset.busca.includes(q) ? "" : "none";
+    });
+  }
+  privado.subscribe(() => {
+    if (route().p === "admin" && ui.tab === "jogadores") scheduleRender();
+  });
   function renderAdmin(tab) {
     if (!authed) return renderLogin();
     if (!D.inscritas) {
@@ -3405,7 +3629,7 @@ body.srt-on{overflow:hidden}
     const n = conflitos(D).size;
     $app.innerHTML = `${local}${avisosDesempate()}<div class="tabs">${ADMIN_TABS.map(([k, l]) => `<a href="${BASE}/admin/${k}" class="${k === tab ? "on" : ""}">${l}${k === "grade" && n ? ` <span class="badge" style="background:var(--bad-bg);color:var(--red)">${n}</span>` : ""}</a>`).join("")}</div><div id="tab"></div>`;
     const el = document.getElementById("tab");
-    ({ placares: tabPlacares, grade: tabGrade, confrontos: tabConfrontos, duplas: tabDuplas, equipes: tabEquipes, categorias: tabCategorias, config: tabConfig }[tab] || tabPlacares)(el);
+    ({ jogadores: tabJogadores, placares: tabPlacares, grade: tabGrade, confrontos: tabConfrontos, duplas: tabDuplas, equipes: tabEquipes, categorias: tabCategorias, config: tabConfig }[tab] || tabPlacares)(el);
   }
   function avisosDesempate() {
     let h = "";
@@ -3533,7 +3757,7 @@ body.srt-on{overflow:hidden}
     let vagas2 = 0;
     for (let s = 0; s <= ultimo; s++) for (let q = 0; q < D.quadras.length; q++) if (!cell[s + ":" + q]) vagas2++;
     const sobra = D.horarios.length - 1 - ultimo;
-    el.innerHTML = `
+    el.innerHTML = `${pubControle(3)}
   ${vagas2 || sobra > 0 ? `<div class="card warn row"><span>\u26A0\uFE0F ${vagas2 ? `<b>${vagas2} quadra(s) vaga(s)</b> no meio da grade` : ""}${vagas2 && sobra > 0 ? " e " : ""}${sobra > 0 ? `<b>${sobra} hor\xE1rio(s) sobrando</b> no fim` : ""}.</span><span class="spacer"></span><button class="btn primary" data-act="compactar">Compactar agora</button></div>` : ""}
   <div class="card"><div class="row">
     <b>Hor\xE1rios</b><span class="muted small">${D.horarios.length} hor\xE1rios \xD7 ${D.quadras.length} quadras = ${D.horarios.length * D.quadras.length} vagas para ${Object.keys(D.jogos).length} jogos \xB7 ${jogosSeguidos(D)} jogo(s) de dupla em hor\xE1rios seguidos</span><span class="spacer"></span>
@@ -3646,6 +3870,7 @@ body.srt-on{overflow:hidden}
       ${sorteado ? `<p class="small" style="margin:6px 0 0">\u2705 Sorteio realizado em <b>${new Date(sorteado).toLocaleString("pt-BR")}</b>.</p>` : ""}
       ${pend.length ? `<p class="small" style="margin:6px 0 0;color:var(--amber)">\u26A0 Antes do sorteio, acerte em <a href="${BASE}/admin/duplas">3. Duplas</a>: ${pend.map((k) => `${esc4(k.nome)} (${lista(k.id).length}/${t})`).join(", ")}.</p>` : ""}</div>
     <span class="spacer"></span><button class="btn primary big" data-act="sortear" ${pend.length || t < 2 ? "disabled" : ""}>${sorteado ? "\u{1F3B2} Sortear novamente" : "\u{1F3B2} Iniciar sorteio"}</button></div>
+  ${pubControle(2)}
   <div class="card row"><span class="muted small">Nome e cor das equipes. Depois do sorteio, d\xE1 para ajustar uma dupla manualmente no campo dela.</span><span class="spacer"></span><button class="btn sm" data-act="add-eq">+ Equipe</button></div>
   <div class="grid2">${D.equipes.map((e, i) => `<div class="card">
     <div class="row" style="margin-bottom:10px"><input type="color" value="${esc4(e.cor)}" data-eq="${i}" data-k="cor"><input type="text" value="${esc4(e.nome)}" data-eq="${i}" data-k="nome" style="flex:1;font-weight:700"><button class="btn sm danger" data-act="del-eq" data-i="${i}">\u2715</button></div>
@@ -3655,7 +3880,7 @@ body.srt-on{overflow:hidden}
   async function sortear() {
     const t = D.equipes.length;
     if (D.categorias.some((k) => lista(k.id).length !== t)) return alert("Cada categoria precisa ter exatamente uma dupla por equipe.");
-    if (D.sorteio?.em && !confirm("O sorteio j\xE1 foi feito. Sortear novamente vai trocar as duplas de todas as equipes. Continuar?")) return;
+    if (D.sorteio?.em && !confirm("O sorteio j\xE1 foi feito. Sortear novamente vai trocar as duplas de todas as equipes." + (pubEquipes() ? "\n\n\u26A0 As equipes J\xC1 EST\xC3O LIBERADAS ao p\xFAblico \u2014 o resultado novo aparece na hora para quem tiver o link." : "") + "\n\nContinuar?")) return;
     const rnd = (n) => {
       const a = new Uint32Array(1);
       crypto.getRandomValues(a);
@@ -3683,7 +3908,7 @@ body.srt-on{overflow:hidden}
   <td style="width:180px"><button class="btn sm" data-act="cat-up" data-i="${i}" ${i ? "" : "disabled"}>\u2191</button> <button class="btn sm" data-act="cat-down" data-i="${i}" ${i < D.categorias.length - 1 ? "" : "disabled"}>\u2193</button> <button class="btn sm danger" data-act="del-cat" data-i="${i}">Remover</button></td></tr>`).join("")}</tbody></table></div>`;
   }
   function tabConfig(el) {
-    el.innerHTML = `<div class="card"><h3 style="margin-top:0">Torneio</h3>
+    el.innerHTML = `${pubControle()}<div class="card"><h3 style="margin-top:0">Torneio</h3>
     <div class="row"><label style="flex:1">Nome<br><input type="text" value="${esc4(D.nome)}" data-root="nome" style="width:100%"></label>
     <label>Games por jogo (soma dos dois lados)<br><input type="number" min="0" value="${D.gamesPorJogo ?? ""}" data-root="gamesPorJogo" data-type="num" style="width:120px"></label></div>
     <p class="muted small">Games por jogo serve s\xF3 para avisar quando um placar n\xE3o fecha a soma (ex.: 5\xD74 = 9). Deixe vazio para desativar.</p></div>
@@ -3730,6 +3955,11 @@ body.srt-on{overflow:hidden}
       ui[ds.ui] = t.value;
       saveUi();
       return render();
+    }
+    if (ds.pago) {
+      const nome2 = t.closest(".jg-row")?.querySelector(".jg-nome")?.textContent || "";
+      await privado.set({ pagos: { [ds.pago]: t.checked } });
+      return toast(t.checked ? `\u2713 ${nome2}: pago` : `${nome2}: pendente`);
     }
     if (ds.score) {
       const j = D.jogos[ds.score];
@@ -3829,6 +4059,22 @@ body.srt-on{overflow:hidden}
       return u;
     };
     switch (act) {
+      case "pub-set": {
+        const k = b.dataset.k, v = b.dataset.v === "1";
+        const msg = { "equipes1": "Liberar as EQUIPES para o p\xFAblico?\n\nQuem tiver o link passa a ver em qual equipe cada dupla caiu.", "grade1": "Liberar a GRADE DE JOGOS para o p\xFAblico?\n\nO link passa a mostrar hor\xE1rios, quadras, ao vivo e classifica\xE7\xE3o.", "equipes0": "Ocultar as equipes do p\xFAblico?", "grade0": "Ocultar a grade de jogos do p\xFAblico?" }[k + (v ? 1 : 0)];
+        if (!confirm(msg)) return;
+        const u = { [`publicar.${k}`]: v ? Date.now() : null };
+        if (k === "grade" && v && !D.publicar?.equipes) u["publicar.equipes"] = Date.now();
+        return save(u, v ? k === "grade" ? "\u{1F4E2} Grade liberada" : "\u{1F4E2} Equipes liberadas" : "Ocultado do p\xFAblico");
+      }
+      case "pub-copiar":
+        try {
+          await navigator.clipboard.writeText(b.dataset.link);
+          toast("Link copiado");
+        } catch (err) {
+          prompt("Copie o link:", b.dataset.link);
+        }
+        return;
       case "add-slot": {
         const last = D.horarios.at(-1) || "08:00";
         return save({ horarios: [...D.horarios, addMin(last, ui.intervalo || 25)] }, "Hor\xE1rio adicionado");
@@ -4027,6 +4273,13 @@ ${k.nome}`);
         authed = false;
         location.hash = BASE + "/";
         return;
+    }
+  });
+  on(document, "input", (e) => {
+    if (e.target.id === "jg-busca") {
+      ui.jgBusca = e.target.value;
+      saveUi();
+      filtraBusca();
     }
   });
   on(document, "keydown", (e) => {
@@ -4455,13 +4708,13 @@ ${k.nome}`);
       return ta < tb ? -1 : ta > tb ? 1 : (qi[a.quadra] ?? 99) - (qi[b.quadra] ?? 99);
     };
   };
-  var normNome = (n) => String(n || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+  var normNome2 = (n) => String(n || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
   function jogadoresJogo(d, j) {
     const out = [];
     for (const did of chavesDupla(d, j)) {
       const x = d.duplas?.[did] || {};
-      const nomes = [x.j1, x.j2].filter((n) => normNome(n));
-      if (nomes.length) nomes.forEach((n) => out.push({ k: "n:" + normNome(n), nome: n.trim(), dupla: did }));
+      const nomes = [x.j1, x.j2].filter((n) => normNome2(n));
+      if (nomes.length) nomes.forEach((n) => out.push({ k: "n:" + normNome2(n), nome: n.trim(), dupla: did }));
       else out.push({ k: "d:" + did, nome: "Dupla sem nome", dupla: did });
     }
     return out;
