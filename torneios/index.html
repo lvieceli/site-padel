@@ -1117,6 +1117,7 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
 .pj .pj-st{margin-top:2px}
 @media (max-width:640px){ .pj-q{grid-column:1/-1} .pj-h{font-size:19px} }
 @media (min-width:641px){.pj{grid-template-columns:170px minmax(0,1fr) 70px minmax(0,1fr)}.pj-cat{white-space:nowrap}}
+.pj-qb{background:transparent!important;border:2px solid var(--lime);color:var(--lime-txt)!important}
 
 </style>
 <script>
@@ -3738,7 +3739,6 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
     <div class="eqp-grid">${D.equipes.map((e) => `<div class="card eqp-card" style="--eqc:${esc4(e.cor)}"><div class="eqp-h"><span class="sw" style="background:${esc4(e.cor)}"></span><b>${esc4(e.nome)}</b></div>
       <table class="eqp-t"><tbody>${D.categorias.map((k) => `<tr><td class="muted small">${esc4(k.nome)}</td><td>${esc4(dupla(e.id, k.id)) || '<span class="muted">\u2014</span>'}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
   }
-  var CORES_Q = ["#1f6feb", "#5a8f29", "#d9534f", "#f0731e", "#1f9d8b", "#8957e5", "#c9a227", "#e4568d"];
   function renderJogos() {
     var _a;
     const js = sortedJogos().filter(([, j]) => j.slot != null && j.quadra != null && D.horarios[j.slot]);
@@ -3754,7 +3754,7 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
       const c = confById(D, j.confronto), f = isFinal(j), cat = catById(D, j.categoria)?.nome || "";
       const txt = normNome([dupla(c?.a, j.categoria), dupla(c?.b, j.categoria), equipeById(D, c?.a)?.nome, equipeById(D, c?.b)?.nome, cat].join(" "));
       const st = f ? '<span class="pj-st fin">Finalizado</span>' : j.status === "andamento" ? '<span class="pj-st vivo">\u25CF Em quadra</span>' : "";
-      return `<div class="pj" data-busca="${esc4(txt)}"><div class="pj-q"><span class="pj-qb" style="--qc:${CORES_Q[j.quadra % CORES_Q.length]}">${esc4(qCurta(j.quadra))}</span><span class="pj-cat">${esc4(cat)}${st}</span></div>
+      return `<div class="pj" data-busca="${esc4(txt)}"><div class="pj-q"><span class="pj-qb">${esc4(qCurta(j.quadra))}</span><span class="pj-cat">${esc4(cat)}${st}</span></div>
       ${lado(c?.a, j.categoria, f && j.pa > j.pb, "esq")}<div class="pj-x">${f ? `<b>${j.pa}</b><span>\xD7</span><b>${j.pb}</b>` : '<span class="muted">\xD7</span>'}</div>${lado(c?.b, j.categoria, f && j.pb > j.pa, "dir")}</div>`;
     };
     $app.innerHTML = `${pubHeader(`${fin}/${tot} jogos`)}${patroBand(D)}${pubNav("jogos")}${previa(pubGrade(), "A grade de jogos")}
