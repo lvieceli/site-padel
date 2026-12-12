@@ -1062,22 +1062,25 @@ body.srt-on{overflow:hidden}
 td.gcell{vertical-align:top;min-width:170px}td.gcell .gx-h{justify-content:space-between;flex-wrap:nowrap;gap:6px;margin-bottom:4px}
 td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(127,127,127,.06) 8px 16px)}
 .mv-av{grid-column:1/-1;text-align:center;font-size:14px}.mv-err{color:var(--red);font-weight:700}.mv-warn{color:var(--amber)}.mv-ok{color:var(--green,#4caf50);font-weight:700}
-/* lista pública de jogos */
+/* lista pública de jogos (equipes) */
 .gp-tabs.pub-n5{grid-template-columns:repeat(5,1fr)}
-.pj-busca{margin:4px 0 12px}.pj-busca input{width:100%;font-size:16px;padding:10px 12px}
-.pj-slot{margin-bottom:14px}.pj-h{font-weight:900;font-style:italic;font-size:18px;margin:6px 0;padding-bottom:4px;border-bottom:2px solid var(--lime)}
-.pj{display:grid;grid-template-columns:110px 1fr 70px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
-.pj-q b{display:block;font-size:13px}.pj-q small{color:var(--muted);font-size:12px}
-.pj-d{display:flex;gap:8px;align-items:center;min-width:0}.pj-d .sw{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--line)}
-.pj-d span:last-child{min-width:0}.pj-d b{display:block;font-size:14px;line-height:1.25}.pj-d small{color:var(--muted);font-size:11px}
+.pj-list{display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+.pj{display:grid;grid-template-columns:120px minmax(0,1fr) 70px minmax(0,1fr);gap:10px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line)}
+.pj-q b{display:block;font-size:17px;font-weight:900;font-style:italic}.pj-q small{color:var(--muted);font-size:12px;display:block}
+.pj-qn{display:none}.pj-list.buscando .pj-qn{display:inline}
+.pj-st{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.pj-st.fin{color:var(--muted)}.pj-st.vivo{color:var(--red)}
+.pj-d{display:flex;gap:8px;align-items:center;min-width:0}.pj-d.dir{flex-direction:row-reverse;text-align:right}
+.pj-d .sw{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.pj-d span:last-child{min-width:0}.pj-d b{display:block;font-size:15px;line-height:1.25}.pj-d small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .pj-d.win b{color:var(--lime-txt)}
-.pj > .pj-d:last-child{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
-.pj-x{text-align:center;font-size:18px;display:flex;gap:6px;justify-content:center;align-items:center}
+.pj-x{text-align:center;font-size:20px;display:flex;gap:6px;justify-content:center;align-items:center;font-weight:900}
 @media (max-width:640px){
-  .pj{grid-template-columns:1fr 54px 1fr;row-gap:6px}
-  .pj-q{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+  .pj{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);row-gap:6px}
+  .pj-q{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .pj-d b{font-size:13.5px}
   .gp-tabs.pub-n4 a,.gp-tabs.pub-n5 a{font-size:10px;letter-spacing:.02em}
 }
+.pj[hidden],.pj-nada[hidden]{display:none!important}
 
 </style>
 <script>
@@ -3565,41 +3568,41 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     <div class="eqp-grid">${D.equipes.map((e) => `<div class="card eqp-card" style="--eqc:${esc4(e.cor)}"><div class="eqp-h"><span class="sw" style="background:${esc4(e.cor)}"></span><b>${esc4(e.nome)}</b></div>
       <table class="eqp-t"><tbody>${D.categorias.map((k) => `<tr><td class="muted small">${esc4(k.nome)}</td><td>${esc4(dupla(e.id, k.id)) || '<span class="muted">\u2014</span>'}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
   }
+  var CORES_Q = ["#1f6feb", "#5a8f29", "#d9534f", "#f0731e", "#1f9d8b", "#8957e5", "#c9a227", "#e4568d"];
   function renderJogos() {
-    var _a;
-    const porSlot = {};
-    for (const [id, j] of sortedJogos()) if (j.slot != null && j.quadra != null && D.horarios[j.slot]) (porSlot[_a = j.slot] || (porSlot[_a] = [])).push(id);
+    const js = sortedJogos().filter(([, j]) => j.slot != null && j.quadra != null && D.horarios[j.slot]);
+    const qs = [...new Set(js.map(([, j]) => j.quadra))].sort((a, b) => a - b);
+    if (!qs.includes(+ui.pjQ)) ui.pjQ = qs[0];
     const tot = Object.keys(D.jogos).length, fin = Object.values(D.jogos).filter(isFinal).length;
-    const lado = (eqId, cat, win) => {
+    const lado = (eqId, cat, win, dir) => {
       const e = equipeById(D, eqId);
-      return `<div class="pj-d ${win ? "win" : ""}"><span class="sw" style="background:${esc4(e?.cor)}"></span><span><b>${esc4(dupla(eqId, cat)) || "\u2014"}</b><small>${esc4(e?.nome || "")}</small></span></div>`;
+      return `<div class="pj-d ${dir} ${win ? "win" : ""}"><span class="sw" style="background:${esc4(e?.cor)}"></span><span><b>${esc4(dupla(eqId, cat)) || "\u2014"}</b><small>${esc4(e?.nome || "")}</small></span></div>`;
     };
-    const jogo = (id) => {
-      const j = D.jogos[id], c = confById(D, j.confronto), f = isFinal(j);
-      const busca2 = normNome([dupla(c?.a, j.categoria), dupla(c?.b, j.categoria), equipeById(D, c?.a)?.nome, equipeById(D, c?.b)?.nome, catById(D, j.categoria)?.nome].join(" "));
-      return `<div class="pj" data-busca="${esc4(busca2)}"><div class="pj-q"><b>${esc4(D.quadras[j.quadra] || "")}</b><small>${esc4(catById(D, j.categoria)?.nome || "")}</small></div>
-      ${lado(c?.a, j.categoria, f && j.pa > j.pb)}<div class="pj-x">${f ? `<b>${j.pa}</b><span>\xD7</span><b>${j.pb}</b>` : j.status === "andamento" ? '<span class="badge b-andamento">Em quadra</span>' : '<span class="muted">\xD7</span>'}</div>${lado(c?.b, j.categoria, f && j.pb > j.pa)}</div>`;
+    const linha = ([id, j]) => {
+      const c = confById(D, j.confronto), f = isFinal(j), cat = catById(D, j.categoria)?.nome || "";
+      const txt = normNome([dupla(c?.a, j.categoria), dupla(c?.b, j.categoria), equipeById(D, c?.a)?.nome, equipeById(D, c?.b)?.nome, cat].join(" "));
+      const st = f ? '<span class="pj-st fin">Finalizado</span>' : j.status === "andamento" ? '<span class="pj-st vivo">\u25CF Em quadra</span>' : "";
+      return `<div class="pj" data-q="${j.quadra}" data-busca="${esc4(txt)}"><div class="pj-q"><b>${esc4(D.horarios[j.slot])}</b><small><span class="pj-qn">${esc4(D.quadras[j.quadra] || "")} \xB7 </span>${esc4(cat)}</small>${st}</div>
+      ${lado(c?.a, j.categoria, f && j.pa > j.pb, "esq")}<div class="pj-x">${f ? `<b>${j.pa}</b><span>\xD7</span><b>${j.pb}</b>` : '<span class="muted">\xD7</span>'}</div>${lado(c?.b, j.categoria, f && j.pb > j.pa, "dir")}</div>`;
     };
     $app.innerHTML = `${pubHeader(`${fin}/${tot} jogos`)}${patroBand(D)}${pubNav("jogos")}${previa(pubGrade(), "A grade de jogos")}
-    <div class="pj-busca"><input type="search" id="pj-q" placeholder="\u{1F50D} Buscar seu nome, sua equipe ou categoria" value="${esc4(ui.pjBusca || "")}"></div>
-    ${Object.keys(porSlot).sort((a, b) => a - b).map((s) => `<div class="pj-slot"><div class="pj-h">\u{1F552} ${esc4(D.horarios[s])}</div>${porSlot[s].map(jogo).join("")}</div>`).join("") || '<div class="card muted">Grade ainda n\xE3o montada.</div>'}
-    <p class="muted small pj-nada" hidden>Nenhum jogo encontrado.</p>`;
+    ${js.length ? `<div class="gp-busca"><input id="pj-q" type="search" placeholder="Buscar por atleta, equipe ou categoria..." value="${esc4(ui.pjBusca || "")}" autocomplete="off"><span>\u{1F50D}</span></div>
+    <div class="gp-qs">${qs.map((q) => `<a href="javascript:void 0" data-pjq="${q}" class="${q === +ui.pjQ ? "on" : ""}"><i style="background:${CORES_Q[q % CORES_Q.length]}"></i>${esc4(D.quadras[q])}</a>`).join("")}</div>
+    <div class="pj-list" id="pj-list">${js.map(linha).join("")}<p class="muted pj-nada" hidden>Nenhum jogo encontrado.</p></div>` : '<div class="card">A programa\xE7\xE3o ainda n\xE3o foi montada.</div>'}`;
   }
   function filtraJogos() {
+    const list = document.getElementById("pj-list");
+    if (!list) return;
     const q = normNome(ui.pjBusca || "");
     let n = 0;
-    document.querySelectorAll(".pj-slot").forEach((sl) => {
-      let v = 0;
-      sl.querySelectorAll(".pj").forEach((x) => {
-        const ok = !q || x.dataset.busca.includes(q);
-        x.hidden = !ok;
-        if (ok) v++;
-      });
-      sl.hidden = !v;
-      n += v;
+    list.classList.toggle("buscando", !!q);
+    document.querySelector(".gp-qs")?.classList.toggle("off", !!q);
+    list.querySelectorAll(".pj").forEach((x) => {
+      const ok = q ? q.split(" ").every((w) => x.dataset.busca.includes(w)) : x.dataset.q === String(ui.pjQ);
+      x.hidden = !ok;
+      if (ok) n++;
     });
-    const nada = document.querySelector(".pj-nada");
-    if (nada) nada.hidden = !!n;
+    list.querySelector(".pj-nada").hidden = n > 0;
   }
   on(document, "input", (e) => {
     if (e.target.id === "pj-q") {
@@ -3607,6 +3610,14 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
       saveUi();
       filtraJogos();
     }
+  });
+  on(document, "click", (e) => {
+    const a = e.target.closest?.("[data-pjq]");
+    if (!a) return;
+    ui.pjQ = +a.dataset.pjq;
+    saveUi();
+    document.querySelectorAll("[data-pjq]").forEach((x) => x.classList.toggle("on", x === a));
+    filtraJogos();
   });
   function pubControle(so) {
     const link = location.origin + location.pathname + "#/equipes/inscritos";
