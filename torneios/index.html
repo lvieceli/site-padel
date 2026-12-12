@@ -1058,6 +1058,26 @@ body.srt-on{overflow:hidden}
 .jg-st{font-size:12px;font-weight:800;color:var(--amber)}.jg-row.pago .jg-st{color:var(--green,#4caf50)}
 .jg-row.pago .jg-nome{text-decoration:none}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+/* grade por equipes: mover/trocar com ⇄ */
+td.gcell{vertical-align:top;min-width:170px}td.gcell .gx-h{justify-content:space-between;flex-wrap:nowrap;gap:6px;margin-bottom:4px}
+td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(127,127,127,.06) 8px 16px)}
+.mv-av{grid-column:1/-1;text-align:center;font-size:14px}.mv-err{color:var(--red);font-weight:700}.mv-warn{color:var(--amber)}.mv-ok{color:var(--green,#4caf50);font-weight:700}
+/* lista pública de jogos */
+.gp-tabs.pub-n5{grid-template-columns:repeat(5,1fr)}
+.pj-busca{margin:4px 0 12px}.pj-busca input{width:100%;font-size:16px;padding:10px 12px}
+.pj-slot{margin-bottom:14px}.pj-h{font-weight:900;font-style:italic;font-size:18px;margin:6px 0;padding-bottom:4px;border-bottom:2px solid var(--lime)}
+.pj{display:grid;grid-template-columns:110px 1fr 70px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.pj-q b{display:block;font-size:13px}.pj-q small{color:var(--muted);font-size:12px}
+.pj-d{display:flex;gap:8px;align-items:center;min-width:0}.pj-d .sw{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.pj-d span:last-child{min-width:0}.pj-d b{display:block;font-size:14px;line-height:1.25}.pj-d small{color:var(--muted);font-size:11px}
+.pj-d.win b{color:var(--lime-txt)}
+.pj > .pj-d:last-child{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
+.pj-x{text-align:center;font-size:18px;display:flex;gap:6px;justify-content:center;align-items:center}
+@media (max-width:640px){
+  .pj{grid-template-columns:1fr 54px 1fr;row-gap:6px}
+  .pj-q{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+  .gp-tabs.pub-n4 a,.gp-tabs.pub-n5 a{font-size:10px;letter-spacing:.02em}
+}
 
 </style>
 <script>
@@ -2735,6 +2755,21 @@ body.srt-on{overflow:hidden}
     if (!c) return [];
     return [c.a + "|" + j.categoria, c.b + "|" + j.categoria];
   }
+  var _norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  var _SEP = /\s*(?:\/|\||&|\+|\s[-–]\s|\s+e\s+)\s*/i;
+  function jogadoresDoJogo(d, j) {
+    const c = confById(d, j.confronto);
+    if (!c) return [];
+    const out = [];
+    for (const e of [c.a, c.b]) for (const n of String(d.duplas?.[e]?.[j.categoria] || "").split(_SEP)) {
+      const k = _norm(n);
+      if (k && !out.some((x) => x.k === k)) out.push({ k: "j:" + k, nome: n.trim() });
+    }
+    return out;
+  }
+  function pessoasDoJogo(d, j) {
+    return [.../* @__PURE__ */ new Set([...duplasDoJogo(d, j), ...jogadoresDoJogo(d, j).map((x) => x.k)])];
+  }
   function conflitos(d) {
     var _a;
     const bySlot = {}, byCell = {}, bad = /* @__PURE__ */ new Set();
@@ -2742,7 +2777,7 @@ body.srt-on{overflow:hidden}
       if (j.slot == null || j.quadra == null) continue;
       const cell = j.slot + ":" + j.quadra;
       (byCell[cell] || (byCell[cell] = [])).push(id);
-      for (const p of duplasDoJogo(d, j)) (bySlot[_a = j.slot + ":" + p] || (bySlot[_a] = [])).push(id);
+      for (const p of pessoasDoJogo(d, j)) (bySlot[_a = j.slot + ":" + p] || (bySlot[_a] = [])).push(id);
     }
     for (const ids of [...Object.values(bySlot), ...Object.values(byCell)]) if (ids.length > 1) ids.forEach((i) => bad.add(i));
     return bad;
@@ -2759,7 +2794,7 @@ body.srt-on{overflow:hidden}
     for (const id of pend) {
       const j = d.jogos[id];
       if (!j) continue;
-      const ps = duplasDoJogo(d, j);
+      const ps = pessoasDoJogo(d, j);
       let placed = false;
       for (const relax of [false, true]) {
         for (let s = slotBase; s < slotBase + 500 && !placed; s++) {
@@ -3418,17 +3453,20 @@ body.srt-on{overflow:hidden}
     document.body.classList.toggle("tvmode", r.p === "tv" || modoTV() && r.p === "publico");
     const vEq = pubEquipes() || authed, vGr = pubGrade() || authed;
     let pg = r.p;
-    if (pg === "publico" && !vGr) pg = vEq ? "times" : "inscritos";
+    if (pg === "publico" && !authed && !modoTV()) pg = "jogos";
+    if ((pg === "publico" || pg === "jogos") && !vGr) pg = vEq ? "times" : "inscritos";
     if (pg === "confrontos" && !vGr) pg = vEq ? "times" : "inscritos";
     if (pg === "times" && !vEq) pg = "inscritos";
     if (r.p === "admin") renderAdmin(r.sub || ui.tab || "placares");
     else if (pg === "inscritos") renderInscritos();
     else if (pg === "times") renderTimes();
+    else if (pg === "jogos") renderJogos();
     else if (pg === "confrontos") renderPublico();
     else renderDashboard(D, $app, { tv: r.p === "tv" || modoTV() && r.p === "publico", admin: authed });
-    const pub = ["confrontos", "inscritos", "times"].includes(pg) || pg === "publico" && !modoTV();
+    const pub = ["confrontos", "inscritos", "times", "jogos"].includes(pg) || pg === "publico" && !modoTV();
     document.body.classList.toggle("pubmode", pub);
     if (pub && pg === "publico") $app.insertAdjacentHTML("afterbegin", pubNav("publico", "av-tabs"));
+    if (pg === "jogos") filtraJogos();
     if (pub) {
       $app.insertAdjacentHTML("beforeend", `<footer class="pub-foot">${pubLinks().map(([k, h, l]) => `<a href="${h}">${l}</a>`).join("")}<button class="btn sm" id="pub-tema">${document.documentElement.dataset.theme === "light" ? "\u{1F319} Modo escuro" : "\u2600\uFE0F Modo claro"}</button><span class="spacer"></span>${authed ? `<a href="${BASE}/tv" target="_blank">\u{1F4FA} Modo TV</a>` : ""}<a href="${BASE}/admin">\u{1F512} Organizador</a></footer>`);
       document.getElementById("pub-tema")?.addEventListener("click", (e) => {
@@ -3500,7 +3538,8 @@ body.srt-on{overflow:hidden}
   function pubLinks() {
     const l = [["inscritos", `${BASE}/inscritos`, "Inscritos"]];
     if (pubEquipes() || authed) l.push(["times", `${BASE}/times`, "Equipes"]);
-    if (pubGrade() || authed) l.push(["publico", `${BASE}/`, "Ao vivo"], ["confrontos", `${BASE}/confrontos`, "Classifica\xE7\xE3o"]);
+    if (pubGrade() || authed) l.push(["jogos", `${BASE}/jogos`, "Jogos"], ["confrontos", `${BASE}/confrontos`, "Classifica\xE7\xE3o"]);
+    if (authed) l.push(["publico", `${BASE}/`, "Ao vivo (TV)"]);
     return l;
   }
   function pubNav(on3, cls = "") {
@@ -3526,6 +3565,49 @@ body.srt-on{overflow:hidden}
     <div class="eqp-grid">${D.equipes.map((e) => `<div class="card eqp-card" style="--eqc:${esc4(e.cor)}"><div class="eqp-h"><span class="sw" style="background:${esc4(e.cor)}"></span><b>${esc4(e.nome)}</b></div>
       <table class="eqp-t"><tbody>${D.categorias.map((k) => `<tr><td class="muted small">${esc4(k.nome)}</td><td>${esc4(dupla(e.id, k.id)) || '<span class="muted">\u2014</span>'}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
   }
+  function renderJogos() {
+    var _a;
+    const porSlot = {};
+    for (const [id, j] of sortedJogos()) if (j.slot != null && j.quadra != null && D.horarios[j.slot]) (porSlot[_a = j.slot] || (porSlot[_a] = [])).push(id);
+    const tot = Object.keys(D.jogos).length, fin = Object.values(D.jogos).filter(isFinal).length;
+    const lado = (eqId, cat, win) => {
+      const e = equipeById(D, eqId);
+      return `<div class="pj-d ${win ? "win" : ""}"><span class="sw" style="background:${esc4(e?.cor)}"></span><span><b>${esc4(dupla(eqId, cat)) || "\u2014"}</b><small>${esc4(e?.nome || "")}</small></span></div>`;
+    };
+    const jogo = (id) => {
+      const j = D.jogos[id], c = confById(D, j.confronto), f = isFinal(j);
+      const busca2 = normNome([dupla(c?.a, j.categoria), dupla(c?.b, j.categoria), equipeById(D, c?.a)?.nome, equipeById(D, c?.b)?.nome, catById(D, j.categoria)?.nome].join(" "));
+      return `<div class="pj" data-busca="${esc4(busca2)}"><div class="pj-q"><b>${esc4(D.quadras[j.quadra] || "")}</b><small>${esc4(catById(D, j.categoria)?.nome || "")}</small></div>
+      ${lado(c?.a, j.categoria, f && j.pa > j.pb)}<div class="pj-x">${f ? `<b>${j.pa}</b><span>\xD7</span><b>${j.pb}</b>` : j.status === "andamento" ? '<span class="badge b-andamento">Em quadra</span>' : '<span class="muted">\xD7</span>'}</div>${lado(c?.b, j.categoria, f && j.pb > j.pa)}</div>`;
+    };
+    $app.innerHTML = `${pubHeader(`${fin}/${tot} jogos`)}${patroBand(D)}${pubNav("jogos")}${previa(pubGrade(), "A grade de jogos")}
+    <div class="pj-busca"><input type="search" id="pj-q" placeholder="\u{1F50D} Buscar seu nome, sua equipe ou categoria" value="${esc4(ui.pjBusca || "")}"></div>
+    ${Object.keys(porSlot).sort((a, b) => a - b).map((s) => `<div class="pj-slot"><div class="pj-h">\u{1F552} ${esc4(D.horarios[s])}</div>${porSlot[s].map(jogo).join("")}</div>`).join("") || '<div class="card muted">Grade ainda n\xE3o montada.</div>'}
+    <p class="muted small pj-nada" hidden>Nenhum jogo encontrado.</p>`;
+  }
+  function filtraJogos() {
+    const q = normNome(ui.pjBusca || "");
+    let n = 0;
+    document.querySelectorAll(".pj-slot").forEach((sl) => {
+      let v = 0;
+      sl.querySelectorAll(".pj").forEach((x) => {
+        const ok = !q || x.dataset.busca.includes(q);
+        x.hidden = !ok;
+        if (ok) v++;
+      });
+      sl.hidden = !v;
+      n += v;
+    });
+    const nada = document.querySelector(".pj-nada");
+    if (nada) nada.hidden = !!n;
+  }
+  on(document, "input", (e) => {
+    if (e.target.id === "pj-q") {
+      ui.pjBusca = e.target.value;
+      saveUi();
+      filtraJogos();
+    }
+  });
   function pubControle(so) {
     const link = location.origin + location.pathname + "#/equipes/inscritos";
     const etapa = (n, titulo, ativo, txt, btn) => `<div class="pub-etapa ${ativo ? "ok" : ""}"><span class="pub-num">${ativo ? "\u2713" : n}</span><div><b>${titulo}</b><div class="small muted">${txt}</div></div><span class="spacer"></span>${btn}</div>`;
@@ -3535,7 +3617,7 @@ body.srt-on{overflow:hidden}
     const et = [
       etapa(1, "Inscritos por categoria", true, "Sempre vis\xEDvel no link p\xFAblico.", ""),
       etapa(2, "Equipes", pubEquipes(), pubEquipes() ? "Vis\xEDvel para o p\xFAblico." : sorteado ? "Sorteio feito \u2014 pronto para liberar." : "Fa\xE7a o sorteio antes de liberar.", pubEquipes() ? pubGrade() ? "" : b("equipes", 0, "Ocultar") : b("equipes", 1, "\u{1F4E2} Liberar equipes", "primary", !sorteado)),
-      etapa(3, "Grade de jogos, ao vivo e classifica\xE7\xE3o", pubGrade(), pubGrade() ? "Vis\xEDvel para o p\xFAblico." : semGrade ? `${semGrade} jogo(s) ainda sem hor\xE1rio/quadra.` : "Ajuste a grade e libere quando estiver pronta.", pubGrade() ? b("grade", 0, "Ocultar") : b("grade", 1, "\u{1F4E2} Liberar grade", "primary", !pubEquipes()))
+      etapa(3, "Grade de jogos e classifica\xE7\xE3o", pubGrade(), pubGrade() ? "Vis\xEDvel para o p\xFAblico." : semGrade ? `${semGrade} jogo(s) ainda sem hor\xE1rio/quadra.` : "Ajuste a grade e libere quando estiver pronta.", pubGrade() ? b("grade", 0, "Ocultar") : b("grade", 1, "\u{1F4E2} Liberar grade", "primary", !pubEquipes()))
     ];
     const mostra = so ? et.slice(so - 1, so) : et;
     return `<div class="card pub-ctrl"><div class="row"><h3 style="margin:0">\u{1F4E2} P\xE1gina p\xFAblica</h3><span class="spacer"></span>${so ? "" : `<input type="text" readonly value="${esc4(link)}" class="pub-link" onclick="this.select()"><button class="btn sm" data-act="pub-copiar" data-link="${esc4(link)}">Copiar link</button><a class="btn sm" href="${BASE}/inscritos" target="_blank">Ver \u2197</a>`}</div>
@@ -3745,6 +3827,9 @@ body.srt-on{overflow:hidden}
   function tabGrade(el) {
     var _a;
     const bad = conflitos(D);
+    const mov = ui.movO && D.jogos[ui.movO] ? ui.movO : null;
+    if (!mov) ui.movD = null;
+    const btnMover = (id) => `<button class="btn sm ${mov === id ? "primary" : ""}" data-act="mov" data-id="${id}" title="${mov && mov !== id ? "Trocar com este jogo" : mov ? "Cancelar" : "Mover / trocar este jogo"}">\u21C4</button>`;
     const cell = {};
     for (const [id, j] of Object.entries(D.jogos)) if (j.slot != null && j.quadra != null) (cell[_a = j.slot + ":" + j.quadra] || (cell[_a] = [])).push(id);
     const allIds = Object.keys(D.jogos).sort((a, b) => jogoLabel(a).localeCompare(jogoLabel(b), "pt", { numeric: true }));
@@ -3771,7 +3856,7 @@ body.srt-on{overflow:hidden}
     <button class="btn sm" data-act="auto-grade">Gerar grade autom\xE1tica</button>
     <button class="btn sm danger" data-act="limpar-grade">Limpar grade</button>
   </div>
-  <div class="legend" style="margin-top:8px"><span>Escolha o jogo em cada quadra/hor\xE1rio \u2014 se ele j\xE1 estava em outro lugar, os dois trocam de posi\xE7\xE3o.</span><span style="color:var(--red)">Contorno vermelho = conflito (mesma dupla em dois jogos no mesmo hor\xE1rio ou quadra ocupada 2x).</span></div></div>
+  <div class="legend" style="margin-top:8px"><span><b>Para mudar um jogo:</b> clique em \u21C4 no jogo e depois em \u21C4 no jogo com quem ele vai trocar (ou em \u201C\u21C4 Para c\xE1\u201D numa quadra livre). Confira os avisos e confirme.</span><span style="color:var(--red)">Contorno vermelho = conflito (mesma dupla em dois jogos no mesmo hor\xE1rio ou quadra ocupada 2x).</span></div></div>
   <div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${D.quadras.map((q, qi) => `<th><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc4(q)}" data-quadra-nome="${qi}" style="flex:1"><button class="btn sm danger" data-act="del-quadra" data-i="${qi}" title="Remover quadra">\u2715</button></div></th>`).join("")}</tr></thead>
   <tbody>${D.horarios.map((h, s) => `<tr><td><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" inputmode="numeric" maxlength="5" value="${esc4(h)}" data-slot-hora="${s}" style="width:64px"><button class="btn sm" data-act="ins-slot" data-i="${s}" title="Inserir hor\xE1rio abaixo">+</button><button class="btn sm danger" data-act="del-slot" data-i="${s}" title="Remover hor\xE1rio">\u2715</button></div></td>
     ${D.quadras.map((_, q) => {
@@ -3779,11 +3864,64 @@ body.srt-on{overflow:hidden}
       const cur = ids[0] || "";
       const extra = ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc4(jogoLabel(x))}</div>`).join("");
       const j = cur && D.jogos[cur];
-      return `<td><div class="${ids.some((x) => bad.has(x)) ? "conf" : ""}"><select data-cell="${s}:${q}">${optsFor(cur)}</select></div>
-        ${j ? cellDuplas(j) + `<div class="cell-info">${badge(j.status)}${isFinal(j) ? `<b>${j.pa}\xD7${j.pb}</b>` : ""}</div>` : ""}${extra}</td>`;
+      if (!j) return `<td class="gcell vaga ${ui.movD?.vaga === s + ":" + q ? "dest" : ""}"><div class="row gx-h"><span class="muted small">livre</span>${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${s}:${q}">\u21C4 Para c\xE1</button>` : ""}</div></td>`;
+      return `<td class="gcell ${mov === cur ? "orig" : ""} ${ui.movD?.jogo === cur ? "dest" : ""} ${ids.some((x) => bad.has(x)) ? "tbad" : ""}"><div class="row gx-h"><span class="small muted">${esc4(rotuloCurto(cur))}</span>${btnMover(cur)}</div>
+        ${cellDuplas(j)}<div class="cell-info">${badge(j.status)}${isFinal(j) ? `<b>${j.pa}\xD7${j.pb}</b>` : ""}</div>${extra}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>
   <h2>Jogos sem hor\xE1rio/quadra (${semGrade.length})</h2>
-  ${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => esc4(jogoLabel(id))).join("<br>")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}`;
+  ${semGrade.length ? `<div class="card small">${semGrade.map(([id]) => `<div class="row ${mov === id ? "orig" : ""}" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span>${esc4(jogoLabel(id))}</span>${btnMover(id)}</div>`).join("")}</div>` : '<p class="muted small">Todos os jogos est\xE3o na grade.</p>'}
+  ${mov ? painelMover(mov) : ""}`;
+  }
+  var rotuloCurto = (id) => {
+    const j = D.jogos[id], c = confById(D, j.confronto);
+    return `R${c?.rodada} \xB7 ${catById(D, j.categoria)?.nome || ""}`;
+  };
+  var ondeJogo = (j) => j && j.slot != null && j.quadra != null && D.horarios[j.slot] ? `${D.horarios[j.slot]} \xB7 ${D.quadras[j.quadra] || ""}` : "Sem hor\xE1rio";
+  function movimentos() {
+    const o = ui.movO, dst = ui.movD, oj = D.jogos[o];
+    if (!oj || !dst) return null;
+    if (dst.vaga) {
+      const [s, q] = dst.vaga.split(":").map(Number);
+      return [{ id: o, slot: s, quadra: q }];
+    }
+    const dj = D.jogos[dst.jogo];
+    if (!dj) return null;
+    return [{ id: o, slot: dj.slot ?? null, quadra: dj.quadra ?? null }, { id: dst.jogo, slot: oj.slot ?? null, quadra: oj.quadra ?? null }];
+  }
+  function avisosMovimento(mv) {
+    const jogos2 = { ...D.jogos };
+    for (const m of mv) jogos2[m.id] = { ...jogos2[m.id], slot: m.slot, quadra: m.quadra };
+    const nd = { ...D, jogos: jogos2 }, av = [], seg = [];
+    for (const m of mv) {
+      if (m.slot == null) continue;
+      const meus = jogadoresDoJogo(nd, jogos2[m.id]);
+      for (const [id, j] of Object.entries(jogos2)) {
+        if (id === m.id || j.slot == null) continue;
+        const dif = Math.abs(j.slot - m.slot);
+        if (dif > 1) continue;
+        const deles = new Set(jogadoresDoJogo(nd, j).map((x) => x.k));
+        for (const p of meus) if (deles.has(p.k)) {
+          const t = dif === 0 ? `<b>${esc4(p.nome)}</b> ficaria em 2 jogos \xE0s ${esc4(D.horarios[m.slot])}` : `${esc4(p.nome)} jogaria em hor\xE1rios seguidos (${esc4(D.horarios[Math.min(j.slot, m.slot)])} e ${esc4(D.horarios[Math.max(j.slot, m.slot)])})`;
+          (dif === 0 ? av : seg).includes(t) || (dif === 0 ? av : seg).push(t);
+        }
+      }
+    }
+    return { av, seg };
+  }
+  function painelMover(mov) {
+    const info = (id) => {
+      const j = D.jogos[id], c = confById(D, j.confronto);
+      return `<div class="mv-box">${esc4(rotuloCurto(id))}<br><span class="small">${esc4(equipeById(D, c?.a)?.nome)} \xD7 ${esc4(equipeById(D, c?.b)?.nome)}</span></div><div class="small">${esc4(ondeJogo(j))}</div>`;
+    };
+    const dst = ui.movD;
+    const destino = dst?.jogo && D.jogos[dst.jogo] ? info(dst.jogo) : dst?.vaga ? (() => {
+      const [s, q] = dst.vaga.split(":").map(Number);
+      return `<div class="mv-box">Quadra livre</div><div class="small">${esc4(D.horarios[s] || "")} \xB7 ${esc4(D.quadras[q] || "")}</div>`;
+    })() : '<div class="mv-box muted">Clique em \u21C4 em outro jogo (troca os dois) ou em "\u21C4 Para c\xE1" numa quadra livre</div>';
+    const mv = movimentos(), a = mv ? avisosMovimento(mv) : { av: [], seg: [] };
+    return `<div class="mover"><div class="mv-col"><div class="mv-t">JOGO</div>${info(mov)}</div><div class="mv-mid">\u21C4</div><div class="mv-col"><div class="mv-t">${dst?.jogo ? "TROCA COM" : "VAI PARA"}</div>${destino}</div>
+    ${a.av.length || a.seg.length ? `<div class="mv-av">${a.av.map((t) => `<div class="mv-err">\u26D4 ${t}</div>`).join("")}${a.seg.map((t) => `<div class="mv-warn">\u26A0 ${t}</div>`).join("")}</div>` : mv ? '<div class="mv-av"><div class="mv-ok">\u2713 Sem conflito de jogadores</div></div>' : ""}
+    <div class="mv-acts"><button class="btn primary" data-act="mov-ok" ${mv ? "" : "disabled"}>\u2713 Confirmar</button><button class="btn" data-act="mov-limpar">\u2715 Cancelar</button></div></div>`;
   }
   function tabConfrontos(el) {
     const eqOpts = (cur) => D.equipes.map((e) => `<option value="${e.id}" ${e.id === cur ? "selected" : ""}>${esc4(e.nome)}</option>`).join("");
@@ -4062,11 +4200,47 @@ body.srt-on{overflow:hidden}
     switch (act) {
       case "pub-set": {
         const k = b.dataset.k, v = b.dataset.v === "1";
-        const msg = { "equipes1": "Liberar as EQUIPES para o p\xFAblico?\n\nQuem tiver o link passa a ver em qual equipe cada dupla caiu.", "grade1": "Liberar a GRADE DE JOGOS para o p\xFAblico?\n\nO link passa a mostrar hor\xE1rios, quadras, ao vivo e classifica\xE7\xE3o.", "equipes0": "Ocultar as equipes do p\xFAblico?", "grade0": "Ocultar a grade de jogos do p\xFAblico?" }[k + (v ? 1 : 0)];
+        const msg = { "equipes1": "Liberar as EQUIPES para o p\xFAblico?\n\nQuem tiver o link passa a ver em qual equipe cada dupla caiu.", "grade1": "Liberar a GRADE DE JOGOS para o p\xFAblico?\n\nO link passa a mostrar hor\xE1rios, quadras, placares e classifica\xE7\xE3o.", "equipes0": "Ocultar as equipes do p\xFAblico?", "grade0": "Ocultar a grade de jogos do p\xFAblico?" }[k + (v ? 1 : 0)];
         if (!confirm(msg)) return;
         const u = { [`publicar.${k}`]: v ? Date.now() : null };
         if (k === "grade" && v && !D.publicar?.equipes) u["publicar.equipes"] = Date.now();
         return save(u, v ? k === "grade" ? "\u{1F4E2} Grade liberada" : "\u{1F4E2} Equipes liberadas" : "Ocultado do p\xFAblico");
+      }
+      case "mov": {
+        const id = b.dataset.id;
+        if (!ui.movO || !D.jogos[ui.movO]) {
+          ui.movO = id;
+          ui.movD = null;
+          return render();
+        }
+        if (ui.movO === id) {
+          ui.movO = null;
+          ui.movD = null;
+          return render();
+        }
+        ui.movD = { jogo: id };
+        return render();
+      }
+      case "mov-vaga":
+        ui.movD = { vaga: b.dataset.k };
+        return render();
+      case "mov-limpar":
+        ui.movO = null;
+        ui.movD = null;
+        return render();
+      case "mov-ok": {
+        const mv = movimentos();
+        if (!mv) return;
+        const { av } = avisosMovimento(mv);
+        if (av.length && !confirm("Aten\xE7\xE3o: essa mudan\xE7a deixa jogador em 2 jogos no mesmo hor\xE1rio.\n\nConfirmar mesmo assim?")) return;
+        const u = {};
+        for (const m of mv) {
+          u[`jogos.${m.id}.slot`] = m.slot;
+          u[`jogos.${m.id}.quadra`] = m.quadra;
+        }
+        ui.movO = null;
+        ui.movD = null;
+        return save(u, mv.length > 1 ? "Jogos trocados" : "Jogo movido");
       }
       case "pub-copiar":
         try {
