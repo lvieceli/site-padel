@@ -1090,6 +1090,21 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
 .cf-t.win b{color:var(--lime-txt)}
 .cf-s{font-size:26px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center}.cf-s i{font-style:normal;font-size:16px;color:var(--muted)}
 .cf-f{display:flex;gap:10px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+/* grade do torneio por equipes: cabe na largura da tela */
+table.grade.gx{table-layout:fixed;width:100%;min-width:760px}
+table.grade.gx col.gx-c0{width:96px}
+table.grade.gx td,table.grade.gx th{min-width:0;padding:8px 6px}
+table.grade.gx th input{min-width:0;width:100%}
+table.grade.gx .gx-hr{flex-wrap:wrap;gap:4px}table.grade.gx .gx-hr input{width:100%;text-align:center}
+td.gcell{min-width:0!important}
+td.gcell .gx-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.gcell .gx-h .btn{flex:none}
+td.gcell .cell-duplas .cd{font-size:12.5px;overflow-wrap:anywhere}
+.catq{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.catq label{display:flex;align-items:center;gap:3px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;opacity:.55}
+.catq label.on{opacity:1;background:color-mix(in srgb,var(--lime) 18%,transparent)}
+.catq input{width:14px;height:14px;margin:0}
+td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
 
 </style>
 <script>
@@ -2794,14 +2809,43 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     for (const ids of [...Object.values(bySlot), ...Object.values(byCell)]) if (ids.length > 1) ids.forEach((i) => bad.add(i));
     return bad;
   }
+  function quadrasPermitidas(d, j) {
+    const nq = d.quadras.length, k = catById(d, j.categoria), q = (k?.quadras || []).filter((x) => x >= 0 && x < nq);
+    return q.length ? q : [...Array(nq).keys()];
+  }
+  var quadraOk = (d, j) => j.quadra == null || quadrasPermitidas(d, j).includes(j.quadra);
+  function pressao(d) {
+    const nq = d.quadras.length, p = Array(nq).fill(0);
+    for (const k of d.categorias) if (k.quadras?.length && k.quadras.length < nq) k.quadras.forEach((q) => {
+      if (q < nq) p[q]++;
+    });
+    return p;
+  }
+  function casarQuadras(d, ids, pref = {}) {
+    const pr = pressao(d), dono = {}, opc = {};
+    for (const id of ids) opc[id] = [...quadrasPermitidas(d, d.jogos[id])].sort((a, b) => (b === pref[id]) - (a === pref[id]) || pr[a] - pr[b] || a - b);
+    const tenta = (id, vis) => {
+      for (const q of opc[id]) {
+        if (vis.has(q)) continue;
+        vis.add(q);
+        if (dono[q] == null || tenta(dono[q], vis)) {
+          dono[q] = id;
+          return true;
+        }
+      }
+      return false;
+    };
+    for (const id of [...ids].sort((a, b) => opc[a].length - opc[b].length)) if (!tenta(id, /* @__PURE__ */ new Set())) return null;
+    const res = {};
+    for (const [q, id] of Object.entries(dono)) res[id] = +q;
+    return res;
+  }
   function gerarGrade(d) {
     const nq = d.quadras.length;
     const ordem = [...d.confrontos].sort((a, b) => a.rodada - b.rodada);
     const pend = [];
     for (const c of ordem) for (const k of d.categorias) pend.push(jogoId(c.id, k.id));
-    const busy = {};
-    const cells = {};
-    const res = {};
+    const busy = {}, sj = {}, res = {};
     let slotBase = 0;
     for (const id of pend) {
       const j = d.jogos[id];
@@ -2811,18 +2855,22 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
       for (const relax of [false, true]) {
         for (let s = slotBase; s < slotBase + 500 && !placed; s++) {
           busy[s] || (busy[s] = /* @__PURE__ */ new Set());
-          cells[s] || (cells[s] = 0);
-          if (cells[s] >= nq) continue;
+          sj[s] || (sj[s] = []);
+          if (sj[s].length >= nq) continue;
           if (ps.some((p) => busy[s].has(p))) continue;
           if (!relax && ps.some((p) => busy[s - 1]?.has(p))) continue;
-          res[id] = { slot: s, quadra: cells[s] };
-          cells[s]++;
+          if (!casarQuadras(d, [...sj[s], id])) continue;
+          sj[s].push(id);
           ps.forEach((p) => busy[s].add(p));
           placed = true;
         }
         if (placed) break;
       }
-      while (cells[slotBase] >= nq) slotBase++;
+      while (sj[slotBase]?.length >= nq) slotBase++;
+    }
+    for (const [s, ids] of Object.entries(sj)) {
+      const m = casarQuadras(d, ids) || {};
+      ids.forEach((id, i) => res[id] = { slot: +s, quadra: m[id] ?? i });
     }
     return res;
   }
@@ -2834,24 +2882,29 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
   function compactarGrade(d) {
     const nq = d.quadras.length;
     const ids = Object.entries(d.jogos).filter(([, j]) => j.slot != null && j.quadra != null && j.quadra < nq).sort(([, a], [, b]) => a.slot - b.slot || a.quadra - b.quadra).map(([id]) => id);
-    const busy = {}, occ = {}, res = {};
+    const busy = {}, sj = {}, res = {};
     const place = (id, relax) => {
-      const j = d.jogos[id], ps = duplasDoJogo(d, j);
+      const j = d.jogos[id], ps = pessoasDoJogo(d, j);
       for (let s = 0; s < 1e3; s++) {
         busy[s] || (busy[s] = /* @__PURE__ */ new Set());
-        occ[s] || (occ[s] = /* @__PURE__ */ new Set());
-        if (occ[s].size >= nq) continue;
+        sj[s] || (sj[s] = []);
+        if (sj[s].length >= nq) continue;
         if (ps.some((p) => busy[s].has(p))) continue;
         if (!relax && ps.some((p) => busy[s - 1]?.has(p) || busy[s + 1]?.has(p))) continue;
-        const q = !occ[s].has(j.quadra) ? j.quadra : [...Array(nq).keys()].find((x) => !occ[s].has(x));
-        occ[s].add(q);
+        if (!casarQuadras(d, [...sj[s], id])) continue;
+        sj[s].push(id);
         ps.forEach((p) => busy[s].add(p));
-        res[id] = { slot: s, quadra: q };
         return true;
       }
       return false;
     };
     for (const id of ids) if (!place(id, false)) place(id, true);
+    for (const [s, l] of Object.entries(sj)) {
+      const pref = {};
+      l.forEach((id) => pref[id] = d.jogos[id].quadra);
+      const m = casarQuadras(d, l, pref) || {};
+      l.forEach((id, i) => res[id] = { slot: +s, quadra: m[id] ?? i });
+    }
     const usados = Math.max(-1, ...Object.values(res).map((r) => r.slot)) + 1;
     return { posicoes: res, slots: usados };
   }
@@ -3725,6 +3778,27 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
   privado.subscribe(() => {
     if (route().p === "admin" && ui.tab === "jogadores") scheduleRender();
   });
+  function aplicarRegrasQuadra() {
+    const qi = (n) => {
+      const i = D.quadras.findIndex((q) => new RegExp("\\b" + n + "\\b").test(q));
+      return i >= 0 ? i : n - 1;
+    };
+    const nq = D.quadras.length, todas = [...Array(nq).keys()];
+    const regra = (nome2) => {
+      const n = normNome(nome2).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
+      if (/\ba masc/.test(n)) return [1, 2, 4].map(qi);
+      if (/\bb masc/.test(n)) return todas.filter((x) => ![qi(3), qi(5)].includes(x));
+      if (/\bc fem/.test(n)) return [3, 5].map(qi);
+      if (/\ba fem/.test(n)) return todas.filter((x) => x !== qi(5));
+      return null;
+    };
+    const ks = D.categorias.map((k) => {
+      const r = regra(k.nome);
+      return r ? { ...k, quadras: r.filter((x) => x >= 0 && x < nq).sort((a, b) => a - b) } : k;
+    });
+    save({ categorias: ks, regrasQuadraV: 1 });
+    D = { ...D, categorias: ks, regrasQuadraV: 1 };
+  }
   function renderAdmin(tab) {
     if (!authed) return renderLogin();
     if (!D.inscritas) {
@@ -3734,6 +3808,7 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
       D.inscritas = ins;
       D.espera = D.espera || [];
     }
+    if (!D.regrasQuadraV) aplicarRegrasQuadra();
     ui.tab = tab;
     saveUi();
     const local = store.isLocal ? `<div class="card warn small">\u26A0\uFE0F <b>Modo local</b>: Firebase ainda n\xE3o configurado \u2014 os dados ficam s\xF3 neste navegador. Preencha <code>js/config.js</code> para usar online.</div>` : "";
@@ -3871,7 +3946,9 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     let vagas2 = 0;
     for (let s = 0; s <= ultimo; s++) for (let q = 0; q < D.quadras.length; q++) if (!cell[s + ":" + q]) vagas2++;
     const sobra = D.horarios.length - 1 - ultimo;
+    const fora = Object.entries(D.jogos).filter(([, j]) => j.slot != null && j.quadra != null && !quadraOk(D, j));
     el.innerHTML = `${pubControle(3)}
+  ${fora.length ? `<div class="card warn small"><b>\u26A0 ${fora.length} jogo(s) em quadra fora da regra da categoria</b> (contorno laranja): ${fora.slice(0, 8).map(([id, j]) => `${esc4(D.horarios[j.slot])} ${esc4(D.quadras[j.quadra])} \u2014 ${esc4(catById(D, j.categoria)?.nome)}`).join(" \xB7 ")}${fora.length > 8 ? " \u2026" : ""}. Use \u21C4, \u201CCompactar\u201D ou \u201CGerar grade autom\xE1tica\u201D.</div>` : ""}
   ${vagas2 || sobra > 0 ? `<div class="card warn row"><span>\u26A0\uFE0F ${vagas2 ? `<b>${vagas2} quadra(s) vaga(s)</b> no meio da grade` : ""}${vagas2 && sobra > 0 ? " e " : ""}${sobra > 0 ? `<b>${sobra} hor\xE1rio(s) sobrando</b> no fim` : ""}.</span><span class="spacer"></span><button class="btn primary" data-act="compactar">Compactar agora</button></div>` : ""}
   <div class="card"><div class="row">
     <b>Hor\xE1rios</b><span class="muted small">${D.horarios.length} hor\xE1rios \xD7 ${D.quadras.length} quadras = ${D.horarios.length * D.quadras.length} vagas para ${Object.keys(D.jogos).length} jogos \xB7 ${jogosSeguidos(D)} jogo(s) de dupla em hor\xE1rios seguidos</span><span class="spacer"></span>
@@ -3885,15 +3962,15 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     <button class="btn sm danger" data-act="limpar-grade">Limpar grade</button>
   </div>
   <div class="legend" style="margin-top:8px"><span><b>Para mudar um jogo:</b> clique em \u21C4 no jogo e depois em \u21C4 no jogo com quem ele vai trocar (ou em \u201C\u21C4 Para c\xE1\u201D numa quadra livre). Confira os avisos e confirme.</span><span style="color:var(--red)">Contorno vermelho = conflito (mesma dupla em dois jogos no mesmo hor\xE1rio ou quadra ocupada 2x).</span></div></div>
-  <div class="tbl-wrap"><table class="grade"><thead><tr><th>Hor\xE1rio</th>${D.quadras.map((q, qi) => `<th><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc4(q)}" data-quadra-nome="${qi}" style="flex:1"><button class="btn sm danger" data-act="del-quadra" data-i="${qi}" title="Remover quadra">\u2715</button></div></th>`).join("")}</tr></thead>
-  <tbody>${D.horarios.map((h, s) => `<tr><td><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="text" inputmode="numeric" maxlength="5" value="${esc4(h)}" data-slot-hora="${s}" style="width:64px"><button class="btn sm" data-act="ins-slot" data-i="${s}" title="Inserir hor\xE1rio abaixo">+</button><button class="btn sm danger" data-act="del-slot" data-i="${s}" title="Remover hor\xE1rio">\u2715</button></div></td>
+  <div class="tbl-wrap"><table class="grade gx"><colgroup><col class="gx-c0">${D.quadras.map(() => "<col>").join("")}</colgroup><thead><tr><th>Hor\xE1rio</th>${D.quadras.map((q, qi) => `<th><div class="row" style="flex-wrap:nowrap"><input type="text" value="${esc4(q)}" data-quadra-nome="${qi}" style="flex:1"><button class="btn sm danger" data-act="del-quadra" data-i="${qi}" title="Remover quadra">\u2715</button></div></th>`).join("")}</tr></thead>
+  <tbody>${D.horarios.map((h, s) => `<tr><td><div class="row gx-hr"><input type="text" inputmode="numeric" maxlength="5" value="${esc4(h)}" data-slot-hora="${s}"><button class="btn sm" data-act="ins-slot" data-i="${s}" title="Inserir hor\xE1rio abaixo">+</button><button class="btn sm danger" data-act="del-slot" data-i="${s}" title="Remover hor\xE1rio">\u2715</button></div></td>
     ${D.quadras.map((_, q) => {
       const ids = cell[s + ":" + q] || [];
       const cur = ids[0] || "";
       const extra = ids.slice(1).map((x) => `<div class="small" style="color:var(--red)">+ ${esc4(jogoLabel(x))}</div>`).join("");
       const j = cur && D.jogos[cur];
       if (!j) return `<td class="gcell vaga ${ui.movD?.vaga === s + ":" + q ? "dest" : ""}"><div class="row gx-h"><span class="muted small">livre</span>${mov ? `<button class="btn sm primary" data-act="mov-vaga" data-k="${s}:${q}">\u21C4 Para c\xE1</button>` : ""}</div></td>`;
-      return `<td class="gcell ${mov === cur ? "orig" : ""} ${ui.movD?.jogo === cur ? "dest" : ""} ${ids.some((x) => bad.has(x)) ? "tbad" : ""}"><div class="row gx-h"><span class="small muted">${esc4(rotuloCurto(cur))}</span>${btnMover(cur)}</div>
+      return `<td class="gcell ${mov === cur ? "orig" : ""} ${ui.movD?.jogo === cur ? "dest" : ""} ${ids.some((x) => bad.has(x)) ? "tbad" : !quadraOk(D, j) ? "tfora" : ""}"><div class="row gx-h"><span class="small muted">${esc4(rotuloCurto(cur))}</span>${btnMover(cur)}</div>
         ${cellDuplas(j)}<div class="cell-info">${badge(j.status)}${isFinal(j) ? `<b>${j.pa}\xD7${j.pb}</b>` : ""}</div>${extra}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>
   <h2>Jogos sem hor\xE1rio/quadra (${semGrade.length})</h2>
@@ -3934,6 +4011,7 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
         }
       }
     }
+    for (const m of mv) if (m.quadra != null && !quadraOk(nd, jogos2[m.id])) seg.push(`${esc4(catById(D, jogos2[m.id].categoria)?.nome)} n\xE3o deveria jogar na ${esc4(D.quadras[m.quadra])} (regra da categoria)`);
     return { av, seg };
   }
   function painelMover(mov) {
@@ -3971,13 +4049,17 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     });
     Object.entries(pares).filter(([, n]) => n > 1).forEach(([k]) => avisos.push(`Confronto repetido: ${k.split("|").map((e) => equipeById(D, e)?.nome).join(" x ")}`));
     sorted.filter((c) => c.a === c.b).forEach((c) => avisos.push(`Rodada ${c.rodada}: equipe contra ela mesma`));
+    avisos.push(...avisosSeguidos(D.confrontos));
     el.innerHTML = `<div class="card row"><span class="muted small">${D.confrontos.length} confrontos \xB7 cada confronto tem ${D.categorias.length} jogos (1 por categoria)</span><span class="spacer"></span>
     <button class="btn sm" data-act="add-conf">+ Confronto</button><button class="btn sm danger" data-act="gerar-rr">Gerar todos contra todos</button></div>
     ${avisos.length ? `<div class="card warn small">${avisos.map(esc4).join("<br>")}</div>` : ""}
-    <div class="tbl-wrap"><table><thead><tr><th>Rodada</th><th>Equipe A</th><th></th><th>Equipe B</th><th class="num">Placar</th><th>Status</th><th></th></tr></thead><tbody>
+    <p class="muted small" style="margin:0 0 8px">Use <b>\u2191 \u2193</b> para mudar a ordem dos confrontos dentro da rodada. A grade autom\xE1tica segue essa ordem (o 1\xBA confronto da rodada 1 joga primeiro). Depois de mudar, gere a grade de novo na aba 7.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Ordem</th><th>Rodada</th><th>Equipe A</th><th></th><th>Equipe B</th><th class="num">Placar</th><th>Status</th><th></th></tr></thead><tbody>
     ${sorted.map((c) => {
       const r = resultadoConfronto(D, c);
+      const mesma = sorted.filter((x) => x.rodada === c.rodada), pos = mesma.indexOf(c);
       return `<tr>
+      <td style="white-space:nowrap"><b class="muted" style="display:inline-block;width:26px">${pos + 1}\xBA</b><button class="btn sm" data-act="conf-mv" data-id="${c.id}" data-d="-1" ${pos ? "" : "disabled"} title="Subir">\u2191</button> <button class="btn sm" data-act="conf-mv" data-id="${c.id}" data-d="1" ${pos < mesma.length - 1 ? "" : "disabled"} title="Descer">\u2193</button></td>
       <td><input type="number" min="1" value="${c.rodada}" data-conf="${c.id}" data-k="rodada" style="width:64px"></td>
       <td><select data-conf="${c.id}" data-k="a">${eqOpts(c.a)}</select></td><td class="muted">\xD7</td>
       <td><select data-conf="${c.id}" data-k="b">${eqOpts(c.b)}</select></td>
@@ -3985,6 +4067,31 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
       <td><button class="btn sm danger" data-act="del-conf" data-id="${c.id}">Remover</button></td></tr>`;
     }).join("")}
     </tbody></table></div>`;
+  }
+  function avisosSeguidos(cs) {
+    const p = [...cs].sort((a, b) => a.rodada - b.rodada), av = [];
+    for (let i = 1; i < p.length; i++) {
+      const A = p[i - 1], B = p[i];
+      for (const e of [A.a, A.b]) if (e === B.a || e === B.b) av.push(`${equipeById(D, e)?.nome} joga 2 confrontos seguidos (rodada ${A.rodada} ${A.rodada === B.rodada ? "" : `no fim e rodada ${B.rodada} no come\xE7o`})`.replace(" )", ")"));
+    }
+    return av;
+  }
+  function confirmaConfrontos(novos) {
+    const antes = new Set(problemasConf(D.confrontos)), novosP = problemasConf(novos).filter((x) => !antes.has(x));
+    if (!novosP.length) return true;
+    return confirm("\u26A0 Aten\xE7\xE3o \u2014 essa mudan\xE7a cria problema:\n\n\u2022 " + novosP.join("\n\u2022 ") + "\n\nFazer mesmo assim?");
+  }
+  function problemasConf(cs) {
+    const out = [...avisosSeguidos(cs)];
+    for (const r of new Set(cs.map((c) => c.rodada))) {
+      const cnt = {};
+      cs.filter((c) => c.rodada === r).forEach((c) => {
+        cnt[c.a] = (cnt[c.a] || 0) + 1;
+        cnt[c.b] = (cnt[c.b] || 0) + 1;
+      });
+      for (const [e, n] of Object.entries(cnt)) if (n > 1) out.push(`${equipeById(D, e)?.nome} joga ${n} confrontos na rodada ${r}`);
+    }
+    return out;
   }
   var lista = (key) => key === "espera" ? D.espera || [] : D.inscritas?.[key] || [];
   function statusCat(catId) {
@@ -4070,8 +4177,13 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     return save(u, "Sorteio salvo nas equipes");
   }
   function tabCategorias(el) {
-    el.innerHTML = `<div class="card row"><span class="muted small">Cada categoria vira um jogo em cada confronto.</span><span class="spacer"></span><button class="btn sm" data-act="add-cat">+ Categoria</button></div>
-  <div class="tbl-wrap"><table><tbody>${D.categorias.map((k, i) => `<tr><td style="width:40px" class="muted">${i + 1}</td><td><input type="text" value="${esc4(k.nome)}" data-cat="${i}" style="width:100%;max-width:360px"></td>
+    const nq = D.quadras.length;
+    el.innerHTML = `<div class="card row"><span class="muted small">Cada categoria vira um jogo em cada confronto. Em <b>Quadras permitidas</b>, marque onde a categoria pode jogar (todas marcadas = sem restri\xE7\xE3o). A grade autom\xE1tica e o Compactar respeitam essas regras.</span><span class="spacer"></span><button class="btn sm" data-act="add-cat">+ Categoria</button></div>
+  <div class="tbl-wrap"><table><thead><tr><th></th><th>Categoria</th><th>Quadras permitidas</th><th></th></tr></thead><tbody>${D.categorias.map((k, i) => `<tr><td style="width:40px" class="muted">${i + 1}</td><td><input type="text" value="${esc4(k.nome)}" data-cat="${i}" style="width:100%;max-width:300px"></td>
+  <td><div class="catq">${D.quadras.map((q, qi) => {
+      const on3 = !k.quadras?.length || k.quadras.includes(qi);
+      return `<label class="${on3 ? "on" : ""}" title="${esc4(q)}"><input type="checkbox" data-catq="${i}|${qi}" ${on3 ? "checked" : ""}>${esc4(String(q).replace(/^quadra\s*/i, "Q"))}</label>`;
+    }).join("")}${k.quadras?.length && k.quadras.length < nq ? '<span class="small" style="color:var(--amber)">com regra</span>' : '<span class="muted small">todas</span>'}</div></td>
   <td style="width:180px"><button class="btn sm" data-act="cat-up" data-i="${i}" ${i ? "" : "disabled"}>\u2191</button> <button class="btn sm" data-act="cat-down" data-i="${i}" ${i < D.categorias.length - 1 ? "" : "disabled"}>\u2193</button> <button class="btn sm danger" data-act="del-cat" data-i="${i}">Remover</button></td></tr>`).join("")}</tbody></table></div>`;
   }
   function tabConfig(el) {
@@ -4171,7 +4283,8 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     }
     if (ds.conf) {
       const cs = D.confrontos.map((c) => c.id === ds.conf ? { ...c, [ds.k]: ds.k === "rodada" ? +t.value || 1 : t.value } : c);
-      return save({ confrontos: cs }, "Confronto salvo");
+      if (!confirmaConfrontos(cs)) return render();
+      return save({ confrontos: cs }, ds.k === "rodada" ? "Rodada alterada \u2014 gere a grade de novo (aba 7)" : "Confronto salvo");
     }
     if (ds.eq != null) {
       const es = D.equipes.map((x, i) => i === +ds.eq ? { ...x, [ds.k]: t.value } : x);
@@ -4186,6 +4299,17 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     if (ds.pmover) {
       const [k, id] = ds.pmover.split("|");
       return moverDupla(k, id, t.value);
+    }
+    if (ds.catq) {
+      const [i, qi] = ds.catq.split("|").map(Number), k = D.categorias[i], nq = D.quadras.length;
+      let q = k.quadras?.length ? [...k.quadras] : [...Array(nq).keys()];
+      q = t.checked ? [.../* @__PURE__ */ new Set([...q, qi])].sort((a, b) => a - b) : q.filter((x) => x !== qi);
+      if (!q.length) {
+        alert("A categoria precisa poder jogar em pelo menos uma quadra.");
+        return render();
+      }
+      const ks = D.categorias.map((x, j) => j === i ? { ...x, quadras: q.length >= nq ? [] : q } : x);
+      return save({ categorias: ks }, `${k.nome}: quadras ${q.length >= nq ? "todas" : q.map((x) => D.quadras[x]).join(", ")} \u2014 gere a grade de novo (aba 7)`);
     }
     if (ds.cat != null) {
       const ks = D.categorias.map((x, i) => i === +ds.cat ? { ...x, nome: t.value } : x);
@@ -4233,6 +4357,15 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
         const u = { [`publicar.${k}`]: v ? Date.now() : null };
         if (k === "grade" && v && !D.publicar?.equipes) u["publicar.equipes"] = Date.now();
         return save(u, v ? k === "grade" ? "\u{1F4E2} Grade liberada" : "\u{1F4E2} Equipes liberadas" : "Ocultado do p\xFAblico");
+      }
+      case "conf-mv": {
+        const c = D.confrontos.find((x) => x.id === b.dataset.id), d = +b.dataset.d;
+        const mesma = [...D.confrontos].sort((x, y) => x.rodada - y.rodada).filter((x) => x.rodada === c.rodada), pos = mesma.indexOf(c), viz = mesma[pos + d];
+        if (!viz) return;
+        const cs = [...D.confrontos], i2 = cs.indexOf(c), j = cs.indexOf(viz);
+        [cs[i2], cs[j]] = [cs[j], cs[i2]];
+        if (!confirmaConfrontos(cs)) return;
+        return save({ confrontos: cs }, "Ordem alterada \u2014 gere a grade de novo (aba 7)");
       }
       case "mov": {
         const id = b.dataset.id;
