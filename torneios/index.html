@@ -1105,6 +1105,9 @@ td.gcell .cell-duplas .cd{font-size:12.5px;overflow-wrap:anywhere}
 .catq label.on{opacity:1;background:color-mix(in srgb,var(--lime) 18%,transparent)}
 .catq input{width:14px;height:14px;margin:0}
 td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
+.org-card{border-left:4px solid var(--lime)}
+.org-eq{display:flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;opacity:.6}
+.org-eq.on{opacity:1;background:color-mix(in srgb,var(--lime) 18%,transparent)}.org-eq input{margin:0}.org-eq .sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
 
 </style>
 <script>
@@ -2918,6 +2921,98 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
     }
     return n;
   }
+  function organizarConfrontos(d, { primeiro, tarde = [] }) {
+    const ids = d.equipes.map((e) => e.id), n = ids.length;
+    if (n % 2 || n < 4) return { erro: "Precisa de n\xFAmero par de equipes." };
+    const key = (a, b) => [a, b].sort().join("|");
+    const porPar = /* @__PURE__ */ new Map();
+    for (const c of d.confrontos) {
+      const k = key(c.a, c.b);
+      if (porPar.has(k) || c.a === c.b) return { erro: "H\xE1 confronto repetido ou equipe contra ela mesma." };
+      porPar.set(k, c);
+    }
+    if (porPar.size !== n * (n - 1) / 2) return { erro: 'Os confrontos n\xE3o s\xE3o "todos contra todos" completos.' };
+    const e0 = porPar.get(key(...primeiro));
+    if (!e0) return { erro: "Esse confronto n\xE3o existe." };
+    const todas = [...porPar.values()], fatoracoes = [];
+    const matchings = (rest, livres) => {
+      if (!livres.length) return [[]];
+      const [t, ...outros] = livres, out2 = [];
+      for (const u of outros) {
+        const c = rest.get(key(t, u));
+        if (!c) continue;
+        for (const m of matchings(rest, outros.filter((x) => x !== u))) out2.push([c, ...m]);
+      }
+      return out2;
+    };
+    const busca2 = (rest, rodadas) => {
+      if (fatoracoes.length > 400) return;
+      if (!rest.size) {
+        fatoracoes.push(rodadas);
+        return;
+      }
+      let ms = matchings(rest, ids);
+      if (!rodadas.length) ms = ms.filter((m) => m.includes(e0));
+      else {
+        const menor = [...rest.keys()].sort()[0];
+        ms = ms.filter((m) => m.some((c) => key(c.a, c.b) === menor));
+      }
+      for (const m of ms) {
+        const r2 = new Map(rest);
+        m.forEach((c) => r2.delete(key(c.a, c.b)));
+        busca2(r2, [...rodadas, m]);
+      }
+    };
+    busca2(new Map(todas.map((c) => [key(c.a, c.b), c])), []);
+    const perms = (arr) => arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perms([...arr.slice(0, i), ...arr.slice(i + 1)]).map((p) => [x, ...p]));
+    const nota = (flat) => {
+      let pen = 0, tardeSoma = 0;
+      const primeiraVez = {};
+      flat.forEach((c, i) => {
+        for (const e of [c.a, c.b]) if (primeiraVez[e] == null) primeiraVez[e] = i;
+        if (i && [c.a, c.b].some((e) => e === flat[i - 1].a || e === flat[i - 1].b)) pen++;
+      });
+      for (const e of tarde) tardeSoma += primeiraVez[e] ?? 0;
+      return pen * 1e3 - tardeSoma;
+    };
+    let melhor = null, mNota = Infinity;
+    for (const f of fatoracoes) {
+      const [r1, ...resto] = f;
+      const r1s = perms(r1.filter((c) => c !== e0)).map((p) => [e0, ...p]);
+      for (const ordemR of perms(resto)) {
+        for (const a of r1s) {
+          let flat = [...a];
+          for (const r of ordemR) {
+            let best = null, bn = Infinity;
+            for (const p of perms(r)) {
+              const v2 = nota([...flat, ...p]);
+              if (v2 < bn) {
+                bn = v2;
+                best = p;
+              }
+            }
+            flat = [...flat, ...best];
+          }
+          const v = nota(flat);
+          if (v < mNota) {
+            mNota = v;
+            melhor = { flat, rodadas: [a, ...ordemR] };
+          }
+        }
+      }
+    }
+    if (!melhor) return { erro: "N\xE3o encontrei uma ordem poss\xEDvel." };
+    const out = [];
+    melhor.rodadas.forEach((r, i) => {
+      const nr = melhor.flat.filter((c) => r.includes(c));
+      nr.forEach((c) => out.push({ ...c, rodada: i + 1 }));
+    });
+    let seguidos = 0;
+    melhor.flat.forEach((c, i) => {
+      if (i && [c.a, c.b].some((e) => e === melhor.flat[i - 1].a || e === melhor.flat[i - 1].b)) seguidos++;
+    });
+    return { confrontos: out, seguidos };
+  }
 
   // build/deploy-src/js/modotv.js
   var K = "torneios:modotv";
@@ -4053,6 +4148,7 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
     el.innerHTML = `<div class="card row"><span class="muted small">${D.confrontos.length} confrontos \xB7 cada confronto tem ${D.categorias.length} jogos (1 por categoria)</span><span class="spacer"></span>
     <button class="btn sm" data-act="add-conf">+ Confronto</button><button class="btn sm danger" data-act="gerar-rr">Gerar todos contra todos</button></div>
     ${avisos.length ? `<div class="card warn small">${avisos.map(esc4).join("<br>")}</div>` : ""}
+    ${cardOrganizar()}
     <p class="muted small" style="margin:0 0 8px">Use <b>\u2191 \u2193</b> para mudar a ordem dos confrontos dentro da rodada. A grade autom\xE1tica segue essa ordem (o 1\xBA confronto da rodada 1 joga primeiro). Depois de mudar, gere a grade de novo na aba 7.</p>
     <div class="tbl-wrap"><table><thead><tr><th>Ordem</th><th>Rodada</th><th>Equipe A</th><th></th><th>Equipe B</th><th class="num">Placar</th><th>Status</th><th></th></tr></thead><tbody>
     ${sorted.map((c) => {
@@ -4067,6 +4163,15 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
       <td><button class="btn sm danger" data-act="del-conf" data-id="${c.id}">Remover</button></td></tr>`;
     }).join("")}
     </tbody></table></div>`;
+  }
+  function cardOrganizar() {
+    const o = ui.org || {}, eqs = D.equipes;
+    const sel = (k, cur) => `<select data-org="${k}">${eqs.map((e) => `<option value="${e.id}" ${e.id === cur ? "selected" : ""}>${esc4(e.nome)}</option>`).join("")}</select>`;
+    const a = o.a || eqs[0]?.id, b = o.b || eqs[1]?.id, tarde = o.tarde || [];
+    return `<div class="card org-card"><div class="row"><b>\u{1F9ED} Organizar a ordem automaticamente</b><span class="muted small">mant\xE9m os mesmos confrontos (todos contra todos); muda s\xF3 rodada e ordem</span></div>
+    <div class="row" style="margin-top:8px"><span class="small">1\xBA confronto:</span>${sel("a", a)}<span class="muted">\xD7</span>${sel("b", b)}</div>
+    <div class="row" style="margin-top:8px"><span class="small">Estreiam o mais tarde poss\xEDvel:</span>${eqs.map((e) => `<label class="org-eq ${tarde.includes(e.id) ? "on" : ""}"><input type="checkbox" data-org-tarde="${e.id}" ${tarde.includes(e.id) ? "checked" : ""}><span class="sw" style="background:${esc4(e.cor)}"></span>${esc4(e.nome)}</label>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><span class="muted small">Tamb\xE9m evita equipe jogando 2 confrontos seguidos.</span><span class="spacer"></span><button class="btn primary" data-act="org-conf">Organizar e gerar a grade</button></div></div>`;
   }
   function avisosSeguidos(cs) {
     const p = [...cs].sort((a, b) => a.rodada - b.rodada), av = [];
@@ -4300,6 +4405,18 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
       const [k, id] = ds.pmover.split("|");
       return moverDupla(k, id, t.value);
     }
+    if (ds.org) {
+      ui.org = { ...ui.org || {}, [ds.org]: t.value };
+      saveUi();
+      return render();
+    }
+    if (ds.orgTarde) {
+      const s0 = new Set(ui.org?.tarde || []);
+      t.checked ? s0.add(ds.orgTarde) : s0.delete(ds.orgTarde);
+      ui.org = { ...ui.org || {}, tarde: [...s0] };
+      saveUi();
+      return render();
+    }
     if (ds.catq) {
       const [i, qi] = ds.catq.split("|").map(Number), k = D.categorias[i], nq = D.quadras.length;
       let q = k.quadras?.length ? [...k.quadras] : [...Array(nq).keys()];
@@ -4357,6 +4474,33 @@ td.tfora{outline:2px dashed var(--amber);outline-offset:-3px}
         const u = { [`publicar.${k}`]: v ? Date.now() : null };
         if (k === "grade" && v && !D.publicar?.equipes) u["publicar.equipes"] = Date.now();
         return save(u, v ? k === "grade" ? "\u{1F4E2} Grade liberada" : "\u{1F4E2} Equipes liberadas" : "Ocultado do p\xFAblico");
+      }
+      case "org-conf": {
+        const o = ui.org || {}, a = o.a || D.equipes[0]?.id, bb = o.b || D.equipes[1]?.id;
+        if (a === bb) return alert("Escolha duas equipes diferentes para o 1\xBA confronto.");
+        if (Object.values(D.jogos).some((j) => j.pa != null || j.pb != null)) return alert("J\xE1 existem placares lan\xE7ados \u2014 n\xE3o d\xE1 para reorganizar os confrontos agora.");
+        const r = organizarConfrontos(D, { primeiro: [a, bb], tarde: o.tarde || [] });
+        if (r.erro) return alert("N\xE3o foi poss\xEDvel organizar: " + r.erro);
+        const nome2 = (id) => equipeById(D, id)?.nome;
+        const prev = r.confrontos.map((c) => `R${c.rodada}  ${nome2(c.a)} \xD7 ${nome2(c.b)}`).join("\n");
+        if (!confirm(`Nova ordem dos confrontos:
+
+${prev}${r.seguidos ? `
+
+\u26A0 ${r.seguidos} caso(s) de equipe com 2 confrontos seguidos (n\xE3o deu para evitar).` : "\n\n\u2713 Nenhuma equipe joga 2 confrontos seguidos."}
+
+Aplicar e gerar a grade autom\xE1tica de novo?`)) return;
+        const next = { ...D, confrontos: r.confrontos }, g = gerarGrade(next), u = { confrontos: r.confrontos };
+        let maxS = -1;
+        for (const [id, p] of Object.entries(g)) {
+          u[`jogos.${id}.slot`] = p.slot;
+          u[`jogos.${id}.quadra`] = p.quadra;
+          maxS = Math.max(maxS, p.slot);
+        }
+        const h = [...D.horarios];
+        while (h.length <= maxS) h.push(addMin(h.at(-1) || "08:00", ui.intervalo || 25));
+        u.horarios = h;
+        return save(u, "Confrontos organizados e grade gerada \u2014 confira na aba 7");
       }
       case "conf-mv": {
         const c = D.confrontos.find((x) => x.id === b.dataset.id), d = +b.dataset.d;
