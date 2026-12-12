@@ -1081,6 +1081,15 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
   .gp-tabs.pub-n4 a,.gp-tabs.pub-n5 a{font-size:10px;letter-spacing:.02em}
 }
 .pj[hidden],.pj-nada[hidden]{display:none!important}
+/* cards de confronto (classificação pública) */
+.grid2{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.cf-m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.cf-t{display:flex;align-items:center;gap:8px;min-width:0}.cf-t b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.cf-t.b{flex-direction:row-reverse;text-align:right}
+.cf-sw{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
+.cf-t.win b{color:var(--lime-txt)}
+.cf-s{font-size:26px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center}.cf-s i{font-style:normal;font-size:16px;color:var(--muted)}
+.cf-f{display:flex;gap:10px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 
 </style>
 <script>
@@ -3527,8 +3536,12 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
   }
   function confCard(c) {
     const r = resultadoConfronto(D, c);
-    return `<div class="card"><div class="conf-head">${eqChip(c.a)}<span class="spacer"></span><span class="conf-score">${r.va} \xD7 ${r.vb}</span><span class="spacer"></span>${eqChip(c.b)}</div>
-  <div class="row small muted" style="margin-top:6px">${badge(r.status)}<span>${r.fin}/${r.total} jogos</span><span class="spacer"></span><span>games ${r.ga}\u2013${r.gb}</span></div>${notaCriterio(r)}</div>`;
+    const eq = (id, lado) => {
+      const e = equipeById(D, id);
+      return `<div class="cf-t ${lado} ${r.vencedor === id ? "win" : ""}"><span class="cf-sw" style="background:${esc4(e?.cor)}"></span><b>${esc4(e?.nome || "?")}</b></div>`;
+    };
+    return `<div class="card cf"><div class="cf-m">${eq(c.a, "a")}<div class="cf-s">${r.va}<i>\xD7</i>${r.vb}</div>${eq(c.b, "b")}</div>
+  <div class="cf-f">${badge(r.status)}<span>${r.fin}/${r.total} jogos</span><span class="spacer"></span><span>games ${r.ga}\u2013${r.gb}</span></div>${notaCriterio(r)}</div>`;
   }
   function notaCriterio(r) {
     if (r.criterio === "games") return `<div class="small" style="margin-top:4px">\u2696\uFE0F Empate em jogos \u2014 ${esc4(equipeById(D, r.vencedor)?.nome)} venceu no saldo de games</div>`;
@@ -3597,8 +3610,12 @@ td.gcell.vaga{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(
     let n = 0;
     list.classList.toggle("buscando", !!q);
     document.querySelector(".gp-qs")?.classList.toggle("off", !!q);
-    list.querySelectorAll(".pj").forEach((x) => {
-      const ok = q ? q.split(" ").every((w) => x.dataset.busca.includes(w)) : x.dataset.q === String(ui.pjQ);
+    const ws = q.split(/[^a-z0-9]+/).filter(Boolean), rows = [...list.querySelectorAll(".pj")];
+    const palavras = (x) => x._w || (x._w = new Set(x.dataset.busca.split(/[^a-z0-9]+/)));
+    const inteira = (x) => ws.every((w) => palavras(x).has(w)), parte = (x) => ws.every((w) => x.dataset.busca.includes(w));
+    const teste = !ws.length ? null : rows.some(inteira) ? inteira : parte;
+    rows.forEach((x) => {
+      const ok = teste ? teste(x) : x.dataset.q === String(ui.pjQ);
       x.hidden = !ok;
       if (ok) n++;
     });
